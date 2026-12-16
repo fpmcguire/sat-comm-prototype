@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>About leo-beam-sim</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0A0F14;color:#D6E2EC;font:16px/1.6 Inter,system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:40px 24px 64px;display:flex;flex-direction:column;gap:22px}
+nav{font-size:13.5px;color:#93A6B8}nav a{color:#3FC8E4;text-decoration:none}nav a:hover{text-decoration:underline}
+h1{margin:0;font-size:30px;letter-spacing:-.01em}h2{margin:8px 0 0;font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:#93A6B8}
+p,li{color:#C4D2DE}ul,ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px}p{margin:0}
+.tag{display:inline-block;font-size:11px;color:#0A0F14;background:#F2A33A;border-radius:4px;padding:2px 7px;font-weight:600;margin-bottom:10px}
+.lede{font-size:17px;color:#D6E2EC}
+a.btn{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border-radius:8px;text-decoration:none;font-weight:500;border:1px solid #3FC8E4;color:#8BE3F3;background:#18232F;align-self:flex-start}
+a.btn:hover{border-color:#8BE3F3}a{color:#3FC8E4}strong{color:#E8F0F6}
+.box{background:#111922;border:1px solid #1F2C39;border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+footer{color:#93A6B8;font-size:13px;border-top:1px solid #1F2C39;padding-top:16px}</style>
+</head>
+<body>
+<main>
+<nav><a href="../">← All prototypes</a> · <a href="../prototypes/leo-beam-sim.html">Open the leo-beam-sim prototype</a></nav>
+<header><span class="tag">ABOUT · SIMULATED DATA</span><h1>leo-beam-sim</h1></header>
+
+<p class="lede">A Ka-band LEO constellation console. Satellites and ground terminals act as agents, and a beam scheduler assigns phased-array beams to terminals as satellites pass overhead.</p>
+<h2>Why it matters</h2>
+<p>An electronically steered beam has to keep re-pointing as a satellite moves across the sky, and hand the terminal over to the next satellite before it drops too low. Link margin depends on the geometry, the weather and the health of the array itself, so the network manager's picture of a link can quietly drift away from what the link is really doing.</p>
+<h2>What you see</h2>
+<ul>
+<li><strong>Ground tracks and beams:</strong> 96 satellites (Walker 96/8/1, 53°, 1,100 km) over a world map with day/night shading. Beams follow aircraft, ships and fixed sites, with handovers logged.</li>
+<li><strong>Phased-array inspector:</strong> the element phase map of a 32×32 array, the array pattern (declared vs achieved), scan loss and a grating-lobe warning when element spacing is too wide.</li>
+<li><strong>Link budget:</strong> declared vs observed, term by term, from EIRP and path loss to rain, pointing loss and final margin, with the adaptive modulation (ACM) choice.</li>
+<li><strong>Beam scheduler:</strong> beams per satellite, utilization and a handover log.</li>
+<li><strong>Alignment panel:</strong> link margin, orbit position and beam pointing against their envelopes, banded OK / WARN / CRIT, with drift rate, health scores by satellite and terminal type, and an append-only deviation record.</li>
+</ul>
+<h2>Try it</h2>
+<div class="box"><ol>
+<li>Pick <strong>Rain fade over Austin</strong> and watch observed margin fall away from the declared clear-sky model.</li>
+<li>Inject <strong>stale TLEs</strong> (orbit error grows as the orbit data ages), a <strong>phase-shifter fault</strong> or a <strong>failed element block</strong> (the achieved array pattern degrades against the declared one), and watch the drift rates and bands in the alignment panel.</li>
+<li>Run <strong>Corrective: recalibrate beams</strong> to correct the array and bring the observed values back toward the declared model.</li>
+</ol></div>
+<a class="btn" href="../prototypes/leo-beam-sim.html">Open the prototype</a>
+<footer>Both prototypes are simulated operator tools for satellite payload hardware: phased-array antennas, software-defined radios and the payloads they live on. Each one runs a declared model next to a simulated truth, and an alignment panel, based on a personal data deviation methodology, tracks how far the two have drifted apart. All data is simulated with simplified models. This is a personal learning project and is not a product of, or affiliated with, any company. <a href="https://github.com/fpmcguire/sat-comm-prototype/blob/main/docs/leo-beam-sim-product.md">Product definition</a>.</footer>
+</main>
+</body>
+</html>

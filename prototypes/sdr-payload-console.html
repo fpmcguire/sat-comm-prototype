@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sdr-payload-console operator console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0F14}
+a{color:#3FC8E4}a:hover{color:#8BE3F3}
+.p{background:#111922;border:1px solid #1F2C39;border-radius:10px;padding:14px 16px;min-width:0;box-sizing:border-box}
+.h{margin:0 0 10px;font:600 11.5px/1.2 Inter,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#93A6B8}
+.m{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.b{font:500 13px Inter,sans-serif;color:#D6E2EC;background:#18232F;border:1px solid #2A3A4A;border-radius:7px;padding:0 12px;min-height:38px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.b:hover{border-color:#3FC8E4}.b:disabled{opacity:.45;cursor:not-allowed}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:12px}
+.t th,.t td{padding:5px 6px;border-bottom:1px solid #1C2733;text-align:right}
+.t th[scope=row]{text-align:left;font-weight:400;color:#AFC0CF}
+.t thead th{color:#93A6B8;font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+input[type=number],input[type=text],select{font:500 13px 'JetBrains Mono',monospace;color:#D6E2EC;background:#0E151D;border:1px solid #2A3A4A;border-radius:7px;min-height:36px;padding:0 8px;box-sizing:border-box;width:100%}
+canvas{display:block;width:100%}
+</style>
+<style>
+.dc-back{display:block;background:#070B0F;border-bottom:1px solid #1F2C39;padding:8px 20px;font:500 12.5px Inter,system-ui,sans-serif;color:#93A6B8}
+.dc-back a{color:#3FC8E4;text-decoration:none}.dc-back a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<nav class="dc-back"><a href="../">← All prototypes</a> · <a href="../about/sdr-payload-console.html">About this prototype</a> · Simulated data, learning project. Not affiliated with any company.</nav>
+<div id="dc-root"></div>
+<script type="text/x-dc-template" id="dc-template">
+<div style="min-height: 100vh; background: #0A0F14; color: #D6E2EC; font-family: Inter, system-ui, sans-serif; font-size: 13px; padding: 18px 20px 28px; box-sizing: border-box">
+<div style="max-width: 1680px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px">
+<div style="display: flex; flex-direction: column; gap: 3px; margin-right: auto">
+<div style="display: flex; align-items: center; gap: 10px">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3FC8E4" stroke-width="1.6" aria-hidden="true"><path d="M2 14c2 0 2-6 4-6s2 10 4 10 2-14 4-14 2 10 4 10 2-4 4-4"></path></svg>
+<h1 style="margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -0.01em">sdr-payload-console</h1>
+<span style="font-size: 11px; color: #0A0F14; background: #F2A33A; border-radius: 4px; padding: 2px 7px; font-weight: 600">PROTOTYPE · SIMULATED DEVICE</span>
+</div>
+<div style="color: #93A6B8; font-size: 12.5px">Software-defined radio payload operator console · unit SDR-A · firmware 3.4.1 · 2 channels · 600 MHz–12 GHz tuning (illustrative limits)</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+<div class="m" style="font-size: 15px; padding: 0 12px; min-height: 38px; display: flex; align-items: center; background: #111922; border: 1px solid #1F2C39; border-radius: 7px">{{ clock }}</div>
+<button type="button" class="b" onClick="{{ togglePlay }}">{{ playLabel }}</button>
+<sc-for list="{{ speeds }}" as="sp" hint-placeholder-count="3">
+<button type="button" class="b m" onClick="{{ sp.pick }}" style="border-color: {{ sp.border }}; color: {{ sp.color }}">{{ sp.label }}</button>
+</sc-for>
+<div style="display: flex; border: 1px solid #2A3A4A; border-radius: 8px; overflow: hidden" role="group" aria-label="Role">
+<sc-for list="{{ roles }}" as="ro" hint-placeholder-count="2">
+<button type="button" onClick="{{ ro.pick }}" aria-pressed="{{ ro.pressed }}" style="font: 600 12.5px Inter, sans-serif; border: 0; min-height: 38px; padding: 0 12px; cursor: pointer; background: {{ ro.bg }}; color: {{ ro.color }}">{{ ro.label }}</button>
+</sc-for>
+</div>
+</div>
+</header>
+
+<nav style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px" aria-label="Scenarios">
+<span style="color: #93A6B8; font-size: 12px; margin-right: 4px">Scenario</span>
+<sc-for list="{{ scenarios }}" as="sc" hint-placeholder-count="6">
+<button type="button" class="b" onClick="{{ sc.pick }}" style="border-color: {{ sc.border }}">{{ sc.label }}</button>
+</sc-for>
+</nav>
+<div style="background: #13202B; border: 1px solid #23394C; border-radius: 8px; padding: 8px 12px; font-size: 12.5px; color: #BFD3E2">{{ hint }}</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 14px">
+<section class="p" style="flex: 999 1 700px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap">
+<h2 class="h" style="margin: 0">Spectrum · {{ view.title }}</h2>
+<div style="display: flex; gap: 6px">
+<sc-for list="{{ chTabs }}" as="ct" hint-placeholder-count="2">
+<button type="button" class="b" onClick="{{ ct.pick }}" style="border-color: {{ ct.border }}; color: {{ ct.color }}; min-height: 32px">{{ ct.label }}</button>
+</sc-for>
+</div>
+</div>
+<canvas ref="{{ specRef }}" style="aspect-ratio: 3 / 1; border-radius: 6px" role="img" aria-label="Live power spectral density around the tuned channel"></canvas>
+<canvas ref="{{ wfRef }}" style="aspect-ratio: 4 / 1; border-radius: 6px" role="img" aria-label="Waterfall, time versus frequency"></canvas>
+<div style="display: flex; gap: 16px; flex-wrap: wrap; font-size: 11.5px; color: #93A6B8"><span><span style="color: #3FC8E4">━</span> live PSD</span><span><span style="color: #AFC0CF">┅</span> peak hold</span><span><span style="color: #F2A33A">┊</span> approved channel edges</span><span>{{ view.span }}</span></div>
+</section>
+
+<section class="p" style="flex: 1 1 340px; display: flex; flex-direction: column; gap: 10px">
+<h2 class="h" style="margin: 0">Link metrics · {{ view.chName }}</h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{ metrics }}" as="mt" hint-placeholder-count="4">
+<div style="background: #0E151D; border: 1px solid #1F2C39; border-radius: 8px; padding: 8px 10px">
+<div style="font-size: 11px; color: #93A6B8">{{ mt.label }}</div>
+<div class="m" style="font-size: 20px; font-weight: 600; color: {{ mt.color }}">{{ mt.value }}</div>
+<div class="m" style="font-size: 10.5px; color: #93A6B8">{{ mt.sub }}</div>
+</div>
+</sc-for>
+</div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: start">
+<canvas ref="{{ constRef }}" style="aspect-ratio: 1 / 1; border-radius: 6px" role="img" aria-label="Receive constellation diagram"></canvas>
+<div style="display: flex; flex-direction: column; gap: 6px; font-size: 11.5px">
+<div style="color: #93A6B8">Constellation · {{ view.mod }}</div>
+<div class="m" style="color: {{ view.lockColor }}; font-weight: 600; font-size: 14px">{{ view.lock }}</div>
+<div style="color: #93A6B8; line-height: 1.45">{{ view.constNote }}</div>
+</div>
+</div>
+</section>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 14px">
+<section class="p" style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h2 class="h" style="margin: 0">Health telemetry</h2><span class="m" style="font-size: 11.5px; color: {{ alarmColor }}">{{ alarmSummary }}</span></div>
+<sc-for list="{{ health }}" as="hv" hint-placeholder-count="7">
+<div style="display: grid; grid-template-columns: 120px minmax(0, 1fr) 76px; gap: 10px; align-items: center; font-size: 12px">
+<span style="color: #AFC0CF">{{ hv.label }}</span>
+<div style="position: relative; height: 12px; background: #1A2633; border-radius: 3px">
+<div style="position: absolute; left: 0; top: 0; bottom: 0; width: {{ hv.pct }}; background: {{ hv.color }}; border-radius: 3px"></div>
+<div style="position: absolute; top: -3px; bottom: -3px; width: 2px; left: {{ hv.y }}; background: #F2A33A"></div>
+<div style="position: absolute; top: -3px; bottom: -3px; width: 2px; left: {{ hv.r }}; background: #FF6B6B"></div>
+</div>
+<span class="m" style="text-align: right; color: {{ hv.color }}">{{ hv.value }}</span>
+</div>
+</sc-for>
+<div style="font-size: 11px; color: #93A6B8">Markers: yellow and red limits. Voltage rails show deviation from nominal.</div>
+<h3 class="h" style="margin: 6px 0 0">Alarms</h3>
+<div class="m" style="display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; max-height: 150px; overflow-y: auto">
+<sc-if value="{{ noAlarms }}" hint-placeholder-val="{{ true }}"><div style="color: #93A6B8">No alarms. All telemetry within limits.</div></sc-if>
+<sc-for list="{{ alarms }}" as="al" hint-placeholder-count="2">
+<div style="display: grid; grid-template-columns: 64px 46px minmax(0, 1fr); gap: 8px"><span style="color: #93A6B8">{{ al.t }}</span><span style="color: {{ al.color }}; font-weight: 600">{{ al.level }}</span><span>{{ al.text }}</span></div>
+</sc-for>
+</div>
+</section>
+
+<section class="p" style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h2 class="h" style="margin: 0">Configuration profiles</h2><span style="font-size: 11.5px; color: #93A6B8">edit, clone, validate, queue</span></div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{ profiles }}" as="pf" hint-placeholder-count="4">
+<button type="button" class="b" onClick="{{ pf.pick }}" style="border-color: {{ pf.border }}; min-height: 32px; font-size: 12px">{{ pf.name }}<span class="m" style="color: #93A6B8; font-size: 10.5px">{{ pf.ch }}</span></button>
+</sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: #93A6B8; grid-column: span 2">Name<input type="text" value="{{ ed.name }}" onChange="{{ ed.onName }}"></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: #93A6B8">Channel<select value="{{ ed.ch }}" onChange="{{ ed.onCh }}"><option value="CH1">CH1 · RX</option><option value="CH2">CH2 · TX</option></select></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: #93A6B8">Center freq (MHz)<input type="number" step="0.5" value="{{ ed.freq }}" onChange="{{ ed.onFreq }}"></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: #93A6B8">Bandwidth (MHz)<input type="number" step="1" value="{{ ed.bw }}" onChange="{{ ed.onBw }}"></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: #93A6B8">Gain (dB)<input type="number" step="0.5" value="{{ ed.gain }}" onChange="{{ ed.onGain }}"></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: #93A6B8">Modulation<select value="{{ ed.mod }}" onChange="{{ ed.onMod }}"><option value="BPSK">BPSK</option><option value="QPSK">QPSK</option><option value="8PSK">8PSK</option><option value="16APSK">16APSK</option></select></label>
+</div>
+<div style="display: flex; flex-direction: column; gap: 3px; font-size: 11.5px">
+<sc-for list="{{ checks }}" as="ck" hint-placeholder-count="6">
+<div style="display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 6px"><span class="m" style="color: {{ ck.color }}; font-weight: 600">{{ ck.mark }}</span><span style="color: {{ ck.tcolor }}">{{ ck.text }}</span></div>
+</sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button type="button" class="b" onClick="{{ queueProfile }}" disabled="{{ cantQueue }}" style="border-color: #3FC8E4; color: #8BE3F3">Queue for approval</button>
+<button type="button" class="b" onClick="{{ cloneProfile }}">Clone</button>
+<button type="button" class="b" onClick="{{ deleteProfile }}" disabled="{{ cantDelete }}">Delete</button>
+</div>
+</section>
+
+<section class="p" style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h2 class="h" style="margin: 0">Command queue · human approval</h2><span class="m" style="font-size: 11.5px; color: #93A6B8">{{ queueSummary }}</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; max-height: 460px; overflow-y: auto">
+<sc-if value="{{ noCmds }}" hint-placeholder-val="{{ false }}"><div style="color: #93A6B8; font-size: 12px; border: 1px dashed #2A3A4A; border-radius: 8px; padding: 12px">No commands. Queue a profile or a corrective action.</div></sc-if>
+<sc-for list="{{ cmds }}" as="cm" hint-placeholder-count="2">
+<div style="background: #0E151D; border: 1px solid {{ cm.border }}; border-radius: 8px; padding: 9px 10px; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px"><span><span class="m" style="color: #93A6B8">{{ cm.id }}</span> <span style="font-weight: 600">{{ cm.title }}</span></span><span class="m" style="color: {{ cm.color }}; font-weight: 600; font-size: 11.5px">{{ cm.status }}</span></div>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<sc-for list="{{ cm.diff }}" as="df" hint-placeholder-count="2">
+<div class="m" style="display: grid; grid-template-columns: 90px minmax(0, 1fr) 14px minmax(0, 1fr); gap: 6px; font-size: 11.5px"><span style="color: #93A6B8">{{ df.k }}</span><span style="color: #FFB3B3; text-decoration: line-through">{{ df.a }}</span><span style="color: #93A6B8">→</span><span style="color: #9EF0C2">{{ df.b }}</span></div>
+</sc-for>
+</div>
+<div style="font-size: 11px; color: #93A6B8">{{ cm.meta }}</div>
+<sc-if value="{{ cm.pending }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">
+<button type="button" class="b" onClick="{{ cm.approve }}" disabled="{{ cm.locked }}" style="border-color: #4FD18B; color: #9EF0C2; min-height: 32px">Approve and uplink</button>
+<button type="button" class="b" onClick="{{ cm.reject }}" disabled="{{ cm.locked }}" style="min-height: 32px">Reject</button>
+<span style="font-size: 11px; color: #F2A33A">{{ cm.lockNote }}</span>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</section>
+</div>
+
+<section class="p" style="border-color: #26445A">
+<div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 12px">
+<div>
+<h2 class="h" style="margin: 0 0 4px; color: #8BE3F3">Alignment · approved profile vs device truth</h2>
+<div style="color: #93A6B8; font-size: 12px">Is the radio still doing what the approved configuration says it should? Alerts need 5 consecutive telemetry frames (configuration: 1) and clear after 8.</div>
+</div>
+<div style="display: flex; gap: 16px; align-items: baseline">
+<span style="color: #93A6B8; font-size: 12px">PayloadHealthScore</span>
+<span class="m" style="font-size: 30px; font-weight: 600; color: {{ score.color }}">{{ score.value }}</span>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 8px; min-width: 0">
+<div style="display: flex; gap: 6px; align-items: center; font-size: 12px; color: #AFC0CF">Channel
+<sc-for list="{{ chTabs }}" as="ct" hint-placeholder-count="2">
+<button type="button" class="b" onClick="{{ ct.pick }}" style="border-color: {{ ct.border }}; color: {{ ct.color }}; min-height: 30px; font-size: 12px">{{ ct.label }}</button>
+</sc-for>
+</div>
+<table class="t m" style="font-size: 11.5px">
+<thead><tr><th scope="col" style="width: 22%; text-align: left">Dimension</th><th scope="col" style="width: 17%">Declared</th><th scope="col" style="width: 17%">Observed</th><th scope="col" style="width: 12%">Envelope</th><th scope="col" style="width: 10%">Band</th><th scope="col" style="width: 22%">Drift rate</th></tr></thead>
+<tbody>
+<tr><th scope="row">Configuration<div style="font-size: 10px; color: #6F8295">MHz/MHz/mod/dB</div></th><td>{{ dc.decl }}</td><td style="color: {{ dc.ocolor }}">{{ dc.obs }}</td><td>exact</td><td style="color: {{ dc.color }}; font-weight: 600">{{ dc.band }}</td><td style="color: {{ dc.dcolor }}">{{ dc.drift }}</td></tr>
+<tr><th scope="row">Freq calibration</th><td>{{ dfq.decl }}</td><td>{{ dfq.obs }}</td><td>±2 ppm</td><td style="color: {{ dfq.color }}; font-weight: 600">{{ dfq.band }}</td><td style="color: {{ dfq.dcolor }}">{{ dfq.drift }}</td></tr>
+<tr><th scope="row">Gain calibration</th><td>{{ dg.decl }}</td><td>{{ dg.obs }}</td><td>±0.5 dB</td><td style="color: {{ dg.color }}; font-weight: 600">{{ dg.band }}</td><td style="color: {{ dg.dcolor }}">{{ dg.drift }}</td></tr>
+<tr><th scope="row">{{ perfLabel }}</th><td>{{ dpf.decl }}</td><td>{{ dpf.obs }}</td><td>±2 dB</td><td style="color: {{ dpf.color }}; font-weight: 600">{{ dpf.band }}</td><td style="color: {{ dpf.dcolor }}">{{ dpf.drift }}</td></tr>
+</tbody>
+</table>
+<canvas ref="{{ driftRef }}" style="aspect-ratio: 3 / 1; border-radius: 4px" role="img" aria-label="Deviation history per dimension with OK, WARN and CRIT bands"></canvas>
+<div style="display: flex; gap: 14px; flex-wrap: wrap; font-size: 11px; color: #93A6B8"><span><span style="color: #FF6B6B">━</span> config</span><span><span style="color: #C79BFF">━</span> freq cal</span><span><span style="color: #F2A33A">━</span> gain cal</span><span><span style="color: #3FC8E4">━</span> performance</span><span>y: |Δ| / envelope</span></div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px; min-width: 0">
+<h3 class="h" style="margin: 0">Identity slices</h3>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{ slices }}" as="s" hint-placeholder-count="4">
+<div style="background: #0E151D; border: 1px solid #1F2C39; border-radius: 8px; padding: 8px 10px">
+<div style="font-size: 11px; color: #93A6B8">{{ s.kind }}</div>
+<div style="font-size: 12.5px; font-weight: 600">{{ s.label }}</div>
+<div class="m" style="font-size: 20px; font-weight: 600; color: {{ s.color }}">{{ s.score }}</div>
+</div>
+</sc-for>
+</div>
+<div style="font-size: 11px; color: #93A6B8">Weights: configuration 0.35, performance 0.30, frequency 0.20, gain 0.15.</div>
+<h3 class="h" style="margin: 6px 0 0">Inject and clear disturbances</h3>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ disturb }}" as="ds" hint-placeholder-count="4">
+<button type="button" class="b" onClick="{{ ds.pick }}" style="border-color: {{ ds.border }}; font-size: 12px">{{ ds.label }}</button>
+</sc-for>
+</div>
+<h3 class="h" style="margin: 6px 0 0">Corrective actions (go through approval)</h3>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button type="button" class="b" onClick="{{ qRecal }}" style="border-color: #3FC8E4; color: #8BE3F3; font-size: 12px">Queue: recalibrate LO and gain</button>
+<button type="button" class="b" onClick="{{ qResend }}" style="border-color: #3FC8E4; color: #8BE3F3; font-size: 12px">Queue: re-send approved profile</button>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px; min-width: 0">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h3 class="h" style="margin: 0">DeviationRecord · append-only</h3><span class="m" style="font-size: 11.5px; color: #93A6B8">{{ recCount }}</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px; max-height: 400px; overflow-y: auto">
+<sc-if value="{{ noRecs }}" hint-placeholder-val="{{ false }}"><div style="color: #93A6B8; font-size: 12px; border: 1px dashed #2A3A4A; border-radius: 8px; padding: 12px">No sustained deviations yet. Try the "Silent config mismatch" or "LO thermal drift" scenario.</div></sc-if>
+<sc-for list="{{ recs }}" as="r" hint-placeholder-count="3">
+<div style="background: #0E151D; border: 1px solid {{ r.border }}; border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 3px">
+<div style="display: flex; justify-content: space-between; gap: 8px; font-size: 12px"><span><span class="m" style="color: #93A6B8">{{ r.id }}</span> <span style="font-weight: 600">{{ r.dim }}</span> · {{ r.slice }}</span><span class="m" style="color: {{ r.color }}; font-weight: 600">{{ r.state }}</span></div>
+<div class="m" style="font-size: 11px; color: #AFC0CF">declared {{ r.decl }} · observed {{ r.obs }} · peak {{ r.peak }}×env</div>
+<div class="m" style="font-size: 11px; color: #93A6B8">start {{ r.start }} · duration {{ r.dur }}</div>
+<div style="font-size: 11px; color: #93A6B8">{{ r.note }}</div>
+</div>
+</sc-for>
+</div>
+</div>
+</div>
+</section>
+
+<section class="p">
+<h2 class="h">Command and event log</h2>
+<div style="overflow-x: auto">
+<table class="t m" style="font-size: 11.5px">
+<thead><tr><th scope="col" style="width: 9%; text-align: left">Time</th><th scope="col" style="width: 8%; text-align: left">Ref</th><th scope="col" style="width: 47%; text-align: left">Event</th><th scope="col" style="width: 12%; text-align: left">Author</th><th scope="col" style="width: 12%; text-align: left">Approver</th><th scope="col" style="width: 12%; text-align: left">Outcome</th></tr></thead>
+<tbody>
+<sc-for list="{{ log }}" as="lg" hint-placeholder-count="5">
+<tr><td style="text-align: left; color: #93A6B8">{{ lg.t }}</td><td style="text-align: left; color: #93A6B8">{{ lg.ref }}</td><td style="text-align: left">{{ lg.text }}</td><td style="text-align: left; color: #AFC0CF">{{ lg.author }}</td><td style="text-align: left; color: #AFC0CF">{{ lg.approver }}</td><td style="text-align: left; color: {{ lg.color }}">{{ lg.outcome }}</td></tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</section>
+
+<footer style="color: #6F8295; font-size: 11.5px; line-height: 1.5">Personal learning prototype for the sdr-payload-console project, built with a personal AI-assisted workflow. The radio, its telemetry and its limits are simulated and illustrative: the spectrum is synthesized (raised-cosine signal, noise floor, interferers), not computed from real samples. It is not a product of, and is not affiliated with, any company.</footer>
+</div>
+</div>
+</script>
+<script type="text/x-dc" id="dc-logic" data-props='{"$preview":{"width":1440,"height":2180}}'>
+const OK = '#4FD18B', WARN = '#F2A33A', CRIT = '#FF6B6B', CYAN = '#3FC8E4', MUTED = '#93A6B8', PURPLE = '#C79BFF';
+const BITS = { BPSK: 1, QPSK: 2, '8PSK': 3, '16APSK': 4 }, LOCK = { BPSK: -1, QPSK: 2, '8PSK': 6.5, '16APSK': 9.5 };
+const SUSTAIN = 5, CLEARN = 8, BAND = ['OK', 'WARN', 'CRIT'], BCOL = [OK, WARN, CRIT];
+const EPOCH = Date.UTC(2026, 11, 16, 15, 30, 0), ROLL = 0.2;
+const log10 = Math.log10;
+function erfc(x) { const z = Math.abs(x), t = 1 / (1 + 0.5 * z); const r = t * Math.exp(-z * z - 1.26551223 + t * (1.00002368 + t * (0.37409196 + t * (0.09678418 + t * (-0.18628806 + t * (0.27886807 + t * (-1.13520398 + t * (1.48851587 + t * (-0.82215223 + t * 0.17087277))))))))); return x >= 0 ? r : 2 - r; }
+function ber(mod, ebDb) { const e = Math.pow(10, ebDb / 10); if (mod === '8PSK') return erfc(Math.sqrt(3 * e) * Math.sin(Math.PI / 8)) / 3; if (mod === '16APSK') return 0.375 * erfc(Math.sqrt(0.4 * e)); return 0.5 * erfc(Math.sqrt(e)); }
+function rxPower(fMHz) { return fMHz >= 7000 ? -82 : fMHz >= 1800 ? -96 : -112; }
+function noiseDbm(bwMHz) { return -174 + 10 * log10(bwMHz * 1e6) + 2.0; }
+function gauss(r) { let u = 0, v = 0; while (u === 0) u = r(); v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function hms(t) { const s = Math.max(0, Math.round(t)); return String(Math.floor(s / 3600)).padStart(2, '0') + ':' + String(Math.floor(s / 60) % 60).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+function sgn(v, d) { return (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(d == null ? 1 : d); }
+function scoreColor(s) { return s >= 85 ? OK : s >= 65 ? WARN : CRIT; }
+function cfgStr(c) { return c.freq.toFixed(1) + '/' + c.bw + '/' + c.mod + '/' + c.gain; }
+function predicted(c, ch) {
+  if (ch === 'CH1') { const snr = rxPower(c.freq) - noiseDbm(c.bw); return { snr }; }
+  return { pout: -10 + c.gain };
+}
+function powerW(c1, c2) { return 14 + (c1 ? 3 + 0.01 * c1.bw : 0) + (c2 ? 6 + 0.9 * Math.max(0, c2.gain - 10) + 0.01 * c2.bw : 0); }
+function tss(P, amb) { return 18 + amb + P; }
+
+class Component extends DCLogic {
+  init() {
+    this.rand = rng(42);
+    this.profiles = [
+      { id: 1, name: 'X-band wideband RX', ch: 'CH1', freq: 7950, bw: 40, gain: 32, mod: 'QPSK' },
+      { id: 2, name: 'X-band downlink', ch: 'CH2', freq: 8212, bw: 120, gain: 24, mod: '8PSK' },
+      { id: 3, name: 'S-band TT&C', ch: 'CH1', freq: 2045, bw: 4, gain: 40, mod: 'BPSK' },
+      { id: 4, name: 'UHF lunar relay', ch: 'CH1', freq: 435, bw: 1, gain: 45, mod: 'BPSK' }
+    ];
+    this.pid = 5; this.edit = 1;
+    const p1 = this.profiles[0], p2 = this.profiles[1];
+    this.approved = { CH1: { ...p1, profile: p1.name }, CH2: { ...p2, profile: p2.name } };
+    this.dev = { CH1: { ...p1, gainErr: 0 }, CH2: { ...p2, gainErr: 0 } };
+    this.lo = { base: 0.3, k: 0.02, tcal: 35, trim: 0 };
+    this.T = 46; this.amb = 0; this.t = 0; this.speed = 5; this.playing = true; this.role = 'op'; this.ch = 'CH1'; this.scen = 'nominal';
+    this.intf = { on: false, f: 7962, p: 0 }; this.rain = 0; this.rainTarget = 0; this.gainDrift = null; this.loDrift = false; this.mismatchArmed = false;
+    this.cmds = []; this.cmdN = 0; this.log = []; this.alarms = []; this.alState = {}; this.al = {}; this.recs = []; this.recN = 0; this.lastCmd = null;
+    this.peak = null; this.cpts = []; this.frameN = 0;
+    this.refs = { spec: (el) => { this.specEl = el; }, wf: (el) => { this.wfEl = el; }, cons: (el) => { this.consEl = el; }, drift: (el) => { this.driftEl = el; } };
+    this.addLog('—', 'Console started; telemetry link up', 'system', '—', 'OK', OK);
+    this.telemetry();
+  }
+  componentDidMount() {
+    if (!this.profiles) this.init();
+    this.running = true; this.last = performance.now(); this.lastFrame = 0;
+    const loop = (now) => { if (!this.running) return; this.frame(now); this.raf = requestAnimationFrame(loop); };
+    this.raf = requestAnimationFrame(loop);
+  }
+  componentWillUnmount() { this.running = false; cancelAnimationFrame(this.raf); }
+  addLog(ref, text, author, approver, outcome, color) { this.log.unshift({ t: hms(this.t), ref, text, author, approver, outcome, color: color || '#D6E2EC' }); if (this.log.length > 60) this.log.pop(); }
+
+  // ---------- truth simulator ----------
+  loPpm() { return this.lo.base + this.lo.k * (this.T - this.lo.tcal) - this.lo.trim; }
+  measure(ch) {
+    const d = this.dev[ch], a = this.approved[ch];
+    if (ch === 'CH1') {
+      const sigF = a.freq, offset = Math.abs(d.freq - sigF), overlap = Math.max(0, 1 - offset / (d.bw / (1 + ROLL)));
+      let snr = rxPower(sigF) - noiseDbm(d.bw) + 10 * log10(Math.max(overlap, 0.01)) - this.rain;
+      if (this.intf.on && Math.abs(this.intf.f - d.freq) < d.bw / 2) { const sL = Math.pow(10, snr / 10), iL = Math.pow(10, (this.intf.p - 3) / 10); snr = 10 * log10(sL / (1 + iL)); }
+      const loHz = this.loPpm() * d.freq; snr -= Math.min(6, 4e-8 * loHz * loHz / d.bw);
+      return { snr, level: rxPower(sigF) + d.gain + d.gainErr };
+    }
+    return { pout: -10 + d.gain + d.gainErr };
+  }
+  telemetry() {
+    const dtS = 0.5 * this.speed;
+    this.t += this.playing ? dtS : 0;
+    const P = powerW(this.dev.CH1, this.dev.CH2), Ts = tss(P, this.amb) + (this.runaway && this.T > 58 ? 0.6 * (this.T - 58) : 0);
+    this.T += (Ts - this.T) * Math.min(1, dtS / 240) + (this.rand() - 0.5) * 0.05;
+    this.P = P + (this.rand() - 0.5) * 0.3;
+    this.fpga = Math.min(99, 30 + 0.08 * this.dev.CH1.bw + 0.05 * this.dev.CH2.bw + 6 * (BITS[this.dev.CH1.mod] + BITS[this.dev.CH2.mod]) + (this.rand() - 0.5));
+    this.rails = { v10: 1.0 * (1 - 0.0045 * (this.fpga - 50) / 10) + (this.rand() - 0.5) * 0.002, v18: 1.8 + (this.rand() - 0.5) * 0.006, v33: 3.3 * (1 - 0.003 * (this.T - 45) / 10) + (this.rand() - 0.5) * 0.008, v12: 12 - 0.06 * (P - 36) + (this.rand() - 0.5) * 0.03 };
+    if (this.gainDrift) { const g = this.dev[this.gainDrift]; g.gainErr = Math.min(2.2, g.gainErr + 0.03 * this.speed / 5); }
+    if (this.rain < this.rainTarget) this.rain = Math.min(this.rainTarget, this.rain + 0.4); else if (this.rain > this.rainTarget) this.rain = Math.max(this.rainTarget, this.rain - 0.6);
+    if (this.intf.on && this.intf.p < 24) this.intf.p += 2.5;
+    if (this.lo.trim && this.lo.trimDecay) this.lo.trimDecay = false;
+    this.m1 = this.measure('CH1'); this.m2 = this.measure('CH2');
+    this.healthAlarms();
+    this.runCommands();
+    if (this.playing) this.alignTick();
+  }
+  healthAlarms() {
+    const vals = this.healthVals();
+    for (const h of vals) {
+      const lvl = h.level, prev = this.alState[h.key] || 0;
+      if (lvl > prev) this.alarms.unshift({ t: hms(this.t), level: lvl === 2 ? 'RED' : 'YEL', color: lvl === 2 ? CRIT : WARN, text: h.label + ' ' + h.value + (lvl === 2 ? ' above red limit' : ' above yellow limit') });
+      else if (lvl < prev) this.alarms.unshift({ t: hms(this.t), level: 'CLR', color: OK, text: h.label + ' back to ' + (lvl ? 'yellow' : 'nominal') + ' (' + h.value + ')' });
+      this.alState[h.key] = lvl;
+    }
+    if (this.alarms.length > 30) this.alarms.length = 30;
+  }
+  healthVals() {
+    const lim = (key, label, v, unit, d, max, y, r, nominal) => {
+      const dv = nominal != null ? Math.abs(v - nominal) / nominal * 100 : v, level = dv >= r ? 2 : dv >= y ? 1 : 0;
+      const pct = nominal != null ? Math.min(100, dv / (r * 1.4) * 100) : Math.min(100, v / max * 100);
+      const yp = nominal != null ? y / (r * 1.4) * 100 : y / max * 100, rp = nominal != null ? 1 / 1.4 * 100 : r / max * 100;
+      return { key, label, value: v.toFixed(d) + ' ' + unit, pct: pct + '%', y: yp + '%', r: rp + '%', level, color: BCOL[level] === OK ? CYAN : BCOL[level] };
+    };
+    return [
+      lim('T', 'Board temp', this.T, '°C', 1, 85, 60, 70), lim('P', 'Power draw', this.P, 'W', 1, 60, 44, 50), lim('F', 'FPGA load', this.fpga, '%', 0, 100, 80, 92),
+      lim('v10', '1.0 V core', this.rails.v10, 'V', 3, 0, 3, 5, 1.0), lim('v18', '1.8 V rail', this.rails.v18, 'V', 3, 0, 3, 5, 1.8), lim('v33', '3.3 V rail', this.rails.v33, 'V', 3, 0, 3, 5, 3.3), lim('v12', '12 V bus', this.rails.v12, 'V', 2, 0, 3, 5, 12)
+    ];
+  }
+  validate(p) {
+    const other = this.approved[p.ch === 'CH1' ? 'CH2' : 'CH1'];
+    const c1 = p.ch === 'CH1' ? p : this.approved.CH1, c2 = p.ch === 'CH2' ? p : this.approved.CH2;
+    const P = powerW(c1, c2), Ts = tss(P, this.amb), gmax = p.ch === 'CH2' ? 34 : 50;
+    const gap = Math.abs(p.freq - other.freq) - (p.bw + other.bw) / 2;
+    const ok = (x) => x === true;
+    return [
+      [ok(p.freq >= 600 && p.freq <= 12000), 'Tuning range 600–12,000 MHz (requested ' + (isNaN(p.freq) ? '–' : p.freq) + ' MHz)'],
+      [ok(p.bw > 0 && p.bw <= 200), 'Instantaneous bandwidth ≤ 200 MHz (requested ' + (isNaN(p.bw) ? '–' : p.bw) + ' MHz)'],
+      [ok(p.gain >= 0 && p.gain <= gmax), (p.ch === 'CH2' ? 'TX' : 'RX') + ' gain 0–' + gmax + ' dB (requested ' + (isNaN(p.gain) ? '–' : p.gain) + ' dB)'],
+      [ok(P <= 48), 'Power budget ≤ 48 W (predicted ' + (isNaN(P) ? '–' : P.toFixed(1)) + ' W)'],
+      [ok(Ts <= 70), 'Thermal: steady state ≤ 70 °C (predicted ' + (isNaN(Ts) ? '–' : Ts.toFixed(1)) + ' °C)'],
+      [ok(gap >= 10), 'No overlap with ' + (p.ch === 'CH1' ? 'CH2' : 'CH1') + ' incl. 10 MHz guard (gap ' + (isNaN(gap) ? '–' : gap.toFixed(0)) + ' MHz)']
+    ];
+  }
+  queue(cmd) {
+    cmd.id = 'CMD-' + String(++this.cmdN).padStart(3, '0'); cmd.status = 'PENDING'; cmd.author = 'operator'; cmd.t = this.t;
+    this.cmds.unshift(cmd); this.addLog(cmd.id, 'Queued: ' + cmd.title, 'operator', '—', 'PENDING', WARN);
+  }
+  runCommands() {
+    for (const c of this.cmds) {
+      if (c.status === 'APPROVED') { c.status = 'UPLINKED'; this.addLog(c.id, 'Uplinked: ' + c.title, c.author, 'flight director', 'UPLINKED', CYAN); }
+      else if (c.status === 'UPLINKED') {
+        c.status = 'ACK'; this.execute(c);
+        this.addLog(c.id, 'Device acknowledged: ' + c.title, 'device', '—', 'ACK', CYAN);
+      } else if (c.status === 'ACK') {
+        c.status = 'VERIFYING'; c.verifyFrames = 0;
+      } else if (c.status === 'VERIFYING') {
+        c.verifyFrames++;
+        const a = this.al['C|' + c.ch];
+        const aligned = c.kind === 'recal' ? true : (this.dev[c.ch].freq === this.approved[c.ch].freq && this.dev[c.ch].bw === this.approved[c.ch].bw && this.dev[c.ch].gain === this.approved[c.ch].gain && this.dev[c.ch].mod === this.approved[c.ch].mod);
+        if (!aligned) { c.status = 'ACK · DIVERGED'; this.addLog(c.id, 'Verification: reported config differs from approved profile', 'alignment', '—', 'DIVERGED', CRIT); }
+        else if (c.verifyFrames >= 1) { c.status = 'VERIFIED'; this.addLog(c.id, 'Verified against telemetry frame: reported config matches approved profile', 'alignment', '—', 'VERIFIED', OK); }
+      }
+    }
+  }
+  execute(c) {
+    this.lastCmd = c;
+    if (c.kind === 'profile' || c.kind === 'resend') {
+      const p = c.profile; this.approved[c.ch] = { ...p, profile: p.name };
+      const d = this.dev[c.ch]; Object.assign(d, { freq: p.freq, bw: p.bw, gain: p.gain, mod: p.mod });
+      if (this.mismatchArmed && c.kind === 'profile') { d.freq = p.freq + 5; this.mismatchArmed = false; this.mismatchActive = c.ch; }
+      if (c.kind === 'resend') this.mismatchActive = null;
+      if (c.ch === 'CH1') this.peak = null;
+    } else if (c.kind === 'recal') {
+      this.lo.tcal = this.T; this.lo.base = 0.05; this.lo.k = this.loDrift ? this.lo.k : 0.02;
+      this.dev[c.ch].gainErr = 0; if (this.gainDrift === c.ch) this.gainDrift = null;
+      if (c.ch === 'CH2') this.dev.CH1.gainErr = this.dev.CH1.gainErr * 0.2;
+    }
+  }
+
+  // ---------- alignment engine ----------
+  alignOne(key, meta, delta, env, decl, obs, sustain) {
+    const a = this.al[key] || (this.al[key] = { hist: [], band: 0, pend: 0, clr: 0, rec: null });
+    const r = Math.abs(delta) / env, raw = r <= 1 ? 0 : r <= 2 ? 1 : 2;
+    a.hist.push(Math.min(r, 6)); if (a.hist.length > 120) a.hist.shift();
+    Object.assign(a, { r, raw, decl, obs, meta });
+    const h = a.hist.slice(-10), n = h.length; let slope = 0;
+    if (n > 3) { const mx = (n - 1) / 2, my = h.reduce((x, y) => x + y, 0) / n; let num = 0, den = 0; h.forEach((y, i) => { num += (i - mx) * (y - my); den += (i - mx) * (i - mx); }); slope = num / den; }
+    a.drift = slope > 0.01 ? 'GROWING' : slope < -0.01 ? 'CONVERGING' : 'STABLE';
+    if (raw > 0) {
+      a.clr = 0;
+      if (a.band === 0) {
+        a.pend++;
+        if (a.pend >= (sustain || SUSTAIN)) {
+          a.band = raw; a.pend = 0;
+          const lc = this.lastCmd;
+          a.rec = { id: 'DR-' + String(++this.recN).padStart(3, '0'), dim: meta.dim, slice: meta.slice, start: this.t, peak: r, decl, obs, sev: raw, end: null, key,
+            ctx: 'Linked command (context, not cause): ' + (lc ? lc.id + ' ' + lc.title : 'none') + '.' + (this.ctxText() ? ' Active: ' + this.ctxText() + '.' : '') };
+          this.recs.unshift(a.rec);
+          this.addLog(a.rec.id, 'DeviationAlert ' + BAND[raw] + ': ' + meta.dim + ' on ' + meta.slice, 'alignment', '—', BAND[raw], BCOL[raw]);
+        }
+      } else if (raw > a.band) a.band = raw;
+    } else {
+      a.pend = 0;
+      if (a.band > 0) { a.clr++; if (a.clr >= CLEARN) { a.band = 0; a.clr = 0; if (a.rec) { a.rec.end = this.t; const lc = this.lastCmd; a.rec.conv = lc && lc.t > a.rec.start ? 'Verified return to OK after ' + lc.id + ' (' + lc.title + ').' : 'Returned to OK.'; this.addLog(a.rec.id, 'Deviation closed: ' + meta.dim + ' on ' + meta.slice + ' back to OK', 'alignment', '—', 'CONVERGED', OK); a.rec = null; } } }
+    }
+    if (a.rec && r >= a.rec.peak) { a.rec.peak = r; a.rec.decl = decl; a.rec.obs = obs; a.rec.sev = Math.max(a.rec.sev, raw); }
+  }
+  ctxText() {
+    const c = [];
+    if (this.intf.on) c.push('interferer at ' + this.intf.f + ' MHz'); if (this.rainTarget) c.push('rain fade on X-band'); if (this.loDrift) c.push('thermal LO drift injected');
+    if (this.gainDrift) c.push('gain drift injected on ' + this.gainDrift); if (this.mismatchArmed) c.push('config mismatch armed'); if (this.runaway) c.push('high-power TX thermal scenario');
+    return c.join('; ');
+  }
+  alignTick() {
+    for (const ch of ['CH1', 'CH2']) {
+      const a = this.approved[ch], d = this.dev[ch], sl = ch + ' · ' + a.profile + ' · fw 3.4.1';
+      const mism = ['freq', 'bw', 'gain', 'mod'].filter((k) => a[k] !== d[k]);
+      this.alignOne('C|' + ch, { dim: 'Configuration', slice: sl }, mism.length ? 3 : 0, 1, cfgStr(a), mism.length ? cfgStr(d) : 'matches', 1);
+      const ppm = this.loPpm();
+      this.alignOne('F|' + ch, { dim: 'Frequency calibration', slice: sl }, ppm, 2, '0.00 ppm', sgn(ppm, 2) + ' ppm');
+      this.alignOne('G|' + ch, { dim: 'Gain calibration', slice: sl }, d.gainErr, 0.5, a.gain.toFixed(1) + ' dB', (d.gain + d.gainErr).toFixed(2) + ' dB');
+      if (ch === 'CH1') { const pr = predicted(a, 'CH1').snr, ms = this.m1.snr; this.alignOne('P|CH1', { dim: 'Link performance (SNR)', slice: sl }, ms - pr, 2, pr.toFixed(1) + ' dB', ms.toFixed(1) + ' dB'); }
+      else { const pr = predicted(a, 'CH2').pout, ms = this.m2.pout; this.alignOne('P|CH2', { dim: 'Link performance (TX power)', slice: sl }, ms - pr, 2, pr.toFixed(1) + ' dBm', ms.toFixed(1) + ' dBm'); }
+    }
+  }
+  devOf(key) { const a = this.al[key]; return a ? Math.min(1, a.r / 3) : 0; }
+  chScore(ch) { return 100 * (1 - (0.35 * this.devOf('C|' + ch) + 0.3 * this.devOf('P|' + ch) + 0.2 * this.devOf('F|' + ch) + 0.15 * this.devOf('G|' + ch))); }
+
+  // ---------- rendering ----------
+  sizeCanvas(cv, h) {
+    const dpr = window.devicePixelRatio || 1, w = cv.clientWidth; if (!w) return null;
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); return { c, w, h };
+  }
+  traceNow() {
+    const ch = this.ch, d = this.dev[ch], a = this.approved[ch], span = Math.max(4, d.bw * 2.5), N = 400, f0 = a.freq - span / 2;
+    const out = new Float32Array(N), r = this.rand, floor = -100;
+    const sigC = ch === 'CH1' ? a.freq : d.freq, rs = d.bw / (1 + ROLL);
+    const snrIn = ch === 'CH1' ? this.m1.snr + 10 * log10(1) : 38;
+    const visTop = ch === 'CH1' ? rxPower(a.freq) - noiseDbm(d.bw) - this.rain : 38 + d.gainErr;
+    for (let i = 0; i < N; i++) {
+      const f = f0 + span * i / (N - 1), df = Math.abs(f - sigC);
+      let s = 0; const f1 = (1 - ROLL) * rs / 2, f2 = (1 + ROLL) * rs / 2;
+      if (df <= f1) s = 1; else if (df <= f2) s = 0.5 * (1 + Math.cos(Math.PI * (df - f1) / (f2 - f1)));
+      // receiver passband: device tuned to d.freq
+      const pb = Math.abs(f - d.freq) <= d.bw / 2 + d.bw * 0.08 ? 1 : 0.03;
+      let lin = Math.pow(10, visTop / 10) * s * pb;
+      if (this.intf.on && ch === 'CH1') { const x = (f - this.intf.f) / 0.35; lin += Math.pow(10, (this.intf.p + 6) / 10) * Math.exp(-x * x); }
+      const n = -Math.log(Math.max(1e-6, r())) ; // exponential noise power
+      out[i] = floor + 10 * log10(lin + 0.35 + 0.65 * n);
+    }
+    void snrIn;
+    return { out, f0, span, N };
+  }
+  drawSpectrum() {
+    const tr = this.traceNow(); this.lastTrace = tr;
+    if (!this.avg || !this.peak || this.avg.length !== tr.N || this.avgKey !== this.ch + this.approved[this.ch].freq + this.dev[this.ch].bw) { this.avg = Float32Array.from(tr.out); this.peak = Float32Array.from(tr.out); this.avgKey = this.ch + this.approved[this.ch].freq + this.dev[this.ch].bw; }
+    for (let i = 0; i < tr.N; i++) { this.avg[i] = this.avg[i] * 0.6 + tr.out[i] * 0.4; this.peak[i] = Math.max(this.peak[i] - 0.05, this.avg[i]); }
+    const cv = this.specEl; if (!cv) return;
+    const S = this.sizeCanvas(cv, Math.round(cv.clientWidth / 3)); if (!S) return;
+    const { c, w, h } = S, padL = 40, padB = 18, top = -55, bot = -105;
+    const X = (i) => padL + (w - padL - 6) * i / (tr.N - 1), Y = (db) => 6 + (top - db) / (top - bot) * (h - padB - 6);
+    c.fillStyle = '#0D141B'; c.fillRect(0, 0, w, h);
+    c.strokeStyle = 'rgba(140,165,190,0.13)'; c.fillStyle = MUTED; c.font = '10px JetBrains Mono, monospace'; c.lineWidth = 1;
+    for (let db = top; db >= bot; db -= 10) { c.beginPath(); c.moveTo(padL, Y(db)); c.lineTo(w - 6, Y(db)); c.stroke(); c.fillText(String(db), 4, Y(db) + 3); }
+    for (let k = 0; k <= 4; k++) { const f = tr.f0 + tr.span * k / 4, x = padL + (w - padL - 6) * k / 4; c.beginPath(); c.moveTo(x, 6); c.lineTo(x, h - padB); c.stroke(); const lab = f.toFixed(tr.span < 20 ? 2 : 1); c.fillText(lab, Math.min(w - 52, Math.max(padL, x - 22)), h - 4); }
+    const a = this.approved[this.ch], fx = (f) => padL + (w - padL - 6) * (f - tr.f0) / tr.span;
+    c.strokeStyle = WARN; c.setLineDash([3, 3]); [a.freq - a.bw / 2, a.freq + a.bw / 2].forEach((f) => { c.beginPath(); c.moveTo(fx(f), 6); c.lineTo(fx(f), h - padB); c.stroke(); }); c.setLineDash([]);
+    c.strokeStyle = 'rgba(175,192,207,0.55)'; c.setLineDash([2, 2]); c.beginPath(); for (let i = 0; i < tr.N; i++) { const y = Y(this.peak[i]); i ? c.lineTo(X(i), y) : c.moveTo(X(i), y); } c.stroke(); c.setLineDash([]);
+    const grad = c.createLinearGradient(0, 6, 0, h - padB); grad.addColorStop(0, 'rgba(63,200,228,0.35)'); grad.addColorStop(1, 'rgba(63,200,228,0.02)');
+    c.beginPath(); c.moveTo(X(0), h - padB); for (let i = 0; i < tr.N; i++) c.lineTo(X(i), Y(this.avg[i])); c.lineTo(X(tr.N - 1), h - padB); c.closePath(); c.fillStyle = grad; c.fill();
+    c.strokeStyle = CYAN; c.lineWidth = 1.3; c.beginPath(); for (let i = 0; i < tr.N; i++) { const y = Y(this.avg[i]); i ? c.lineTo(X(i), y) : c.moveTo(X(i), y); } c.stroke();
+    c.fillStyle = MUTED; c.fillText('dBm', 4, h - 4);
+    if (this.intf.on && this.ch === 'CH1' && this.intf.f > tr.f0 && this.intf.f < tr.f0 + tr.span) { c.fillStyle = CRIT; c.font = '600 11px Inter'; c.fillText('interferer', fx(this.intf.f) + 6, 18); }
+    if (this.mismatchActive === this.ch) { c.fillStyle = CRIT; c.font = '600 11px Inter'; c.fillText('device tuned ' + sgn(this.dev[this.ch].freq - a.freq, 1) + ' MHz from approved center', padL + 8, 34); }
+  }
+  drawWaterfall() {
+    const cv = this.wfEl; if (!cv || !this.avg) return;
+    const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = Math.round(w / 4); if (!w) return;
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    const c = cv.getContext('2d'), W = cv.width, H = cv.height, padL = Math.round(40 * dpr), rowH = Math.max(1, Math.round(dpr * 1.5));
+    if (this.wfKey !== this.avgKey) { c.fillStyle = '#05080C'; c.fillRect(0, 0, W, H); this.wfKey = this.avgKey; }
+    c.drawImage(cv, 0, 0, W, H - rowH, 0, rowH, W, H - rowH);
+    const img = c.createImageData(W - padL, rowH), N = this.avg.length;
+    for (let x = 0; x < W - padL; x++) {
+      const v = Math.max(0, Math.min(1, (this.avg[Math.floor(x / (W - padL) * N)] + 102) / 42));
+      const r = Math.round(255 * Math.max(0, Math.min(1, 1.8 * v - 0.8))), g = Math.round(255 * Math.max(0, Math.min(1, 1.6 * v - 0.25))), b = Math.round(255 * Math.max(0, Math.min(1, 0.25 + 1.2 * v - 0.6 * v * v)));
+      for (let y = 0; y < rowH; y++) { const o = (y * (W - padL) + x) * 4; img.data[o] = r; img.data[o + 1] = g; img.data[o + 2] = b; img.data[o + 3] = 255; }
+    }
+    c.putImageData(img, padL, 0);
+    c.fillStyle = '#0D141B'; c.fillRect(0, 0, padL, H); c.fillStyle = MUTED; c.font = (10 * dpr) + 'px JetBrains Mono, monospace'; c.fillText('now', 4 * dpr, 12 * dpr); c.fillText('−' + Math.round(H / rowH / 30 * this.speed) + 's', 4 * dpr, H - 4 * dpr);
+  }
+  drawConst() {
+    const cv = this.consEl; if (!cv) return;
+    const S = this.sizeCanvas(cv, cv.clientWidth); if (!S) return;
+    const { c, w, h } = S, mod = this.dev.CH1.mod, snr = this.m1.snr, sig = Math.sqrt(1 / (2 * Math.pow(10, snr / 10))), r = this.rand;
+    const pts = mod === 'BPSK' ? [[1, 0], [-1, 0]] : mod === 'QPSK' ? [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([x, y]) => [x / Math.SQRT2, y / Math.SQRT2]) : mod === '8PSK' ? [...Array(8)].map((_, i) => [Math.cos(i * Math.PI / 4 + Math.PI / 8), Math.sin(i * Math.PI / 4 + Math.PI / 8)])
+      : [...[...Array(4)].map((_, i) => [0.42 * Math.cos(i * Math.PI / 2 + Math.PI / 4), 0.42 * Math.sin(i * Math.PI / 2 + Math.PI / 4)]), ...[...Array(12)].map((_, i) => [Math.cos(i * Math.PI / 6 + Math.PI / 12), Math.sin(i * Math.PI / 6 + Math.PI / 12)])];
+    const ia = this.intf.on && Math.abs(this.intf.f - this.dev.CH1.freq) < this.dev.CH1.bw / 2 ? Math.sqrt(Math.pow(10, (this.intf.p - 3) / 10) / Math.pow(10, (rxPower(this.approved.CH1.freq) - noiseDbm(this.dev.CH1.bw)) / 10)) : 0;
+    const rot = this.mismatchActive === 'CH1' ? 0 : 0;
+    for (let k = 0; k < 40; k++) { const p = pts[Math.floor(r() * pts.length)], ph = r() * 2 * Math.PI; this.cpts.push([p[0] + sig * gauss(r) + ia * Math.cos(ph) + rot, p[1] + sig * gauss(r) + ia * Math.sin(ph)]); }
+    if (this.cpts.length > 900) this.cpts.splice(0, this.cpts.length - 900);
+    c.fillStyle = '#0D141B'; c.fillRect(0, 0, w, h);
+    c.strokeStyle = 'rgba(140,165,190,0.18)'; c.beginPath(); c.moveTo(w / 2, 4); c.lineTo(w / 2, h - 4); c.moveTo(4, h / 2); c.lineTo(w - 4, h / 2); c.stroke();
+    const sc = w / 2 / 1.6;
+    this.cpts.forEach((q, i) => { c.fillStyle = 'rgba(63,200,228,' + (0.15 + 0.6 * i / this.cpts.length).toFixed(2) + ')'; c.fillRect(w / 2 + q[0] * sc - 1, h / 2 - q[1] * sc - 1, 2, 2); });
+    c.strokeStyle = WARN; c.lineWidth = 1.2; pts.forEach((p) => { const x = w / 2 + p[0] * sc, y = h / 2 - p[1] * sc; c.beginPath(); c.moveTo(x - 4, y); c.lineTo(x + 4, y); c.moveTo(x, y - 4); c.lineTo(x, y + 4); c.stroke(); });
+  }
+  drawDrift() {
+    const cv = this.driftEl; if (!cv) return;
+    const S = this.sizeCanvas(cv, Math.round(cv.clientWidth / 3)); if (!S) return;
+    const { c, w, h } = S, ymax = 3.4, Y = (r) => h - 4 - Math.min(r, ymax) / ymax * (h - 10);
+    c.fillStyle = 'rgba(79,209,139,0.07)'; c.fillRect(0, Y(1), w, Y(0) - Y(1));
+    c.fillStyle = 'rgba(242,163,58,0.09)'; c.fillRect(0, Y(2), w, Y(1) - Y(2));
+    c.fillStyle = 'rgba(255,107,107,0.05)'; c.fillRect(0, Y(ymax), w, Y(2) - Y(ymax));
+    c.fillStyle = MUTED; c.font = '10px JetBrains Mono, monospace'; c.fillText('OK', 4, Y(0.5) + 3); c.fillText('WARN', 4, Y(1.5) + 3); c.fillText('CRIT', 4, Y(2.7) + 3);
+    for (const [k, col] of [['C', CRIT], ['F', PURPLE], ['G', WARN], ['P', CYAN]]) { const a = this.al[k + '|' + this.ch]; if (!a) continue; const hs = a.hist; c.strokeStyle = col; c.lineWidth = 1.6; c.beginPath(); hs.forEach((r, i) => { const x = 40 + (w - 44) * (i + 120 - hs.length) / 119; i ? c.lineTo(x, Y(r)) : c.moveTo(x, Y(r)); }); c.stroke(); }
+  }
+  frame(now) {
+    const dt = now - this.last; this.last = now;
+    if (now - (this.lastSpec || 0) > 33) { this.lastSpec = now; if (this.playing || !this.avg) { this.drawSpectrum(); this.drawWaterfall(); this.drawConst(); } }
+    if (now - this.lastFrame > 500) { this.lastFrame = now; this.telemetry(); this.drawDrift(); this.forceUpdate(); }
+    void dt;
+  }
+
+  // ---------- actions ----------
+  scenario(id) {
+    this.scen = id; this.intf = { on: false, f: 7962, p: 0 }; this.rainTarget = 0; this.gainDrift = null; this.loDrift = false; this.lo.k = 0.02; this.mismatchArmed = false; this.runaway = false; this.amb = 0;
+    if (id === 'nominal') { const p1 = this.profiles.find((x) => x.id === 1) || this.profiles[0], p2 = this.profiles.find((x) => x.id === 2) || this.profiles[0]; this.approved = { CH1: { ...p1, profile: p1.name }, CH2: { ...p2, profile: p2.name } }; this.dev = { CH1: { ...p1, gainErr: 0 }, CH2: { ...p2, gainErr: 0 } }; this.mismatchActive = null; this.lo = { base: 0.3, k: 0.02, tcal: 35, trim: 0 }; }
+    if (id === 'intf') { this.intf = { on: true, f: this.approved.CH1.freq + 12, p: 0 }; this.ch = 'CH1'; }
+    if (id === 'thermal' || id === 'lodrift') {
+      this.amb = 6; this.runaway = true; this.ch = 'CH2'; const a = this.approved.CH2; a.gain = 33; a.profile = 'X-band downlink (high power pass)'; this.dev.CH2.gain = 33;
+      this.addLog('PLAN', 'Pre-approved pass plan: CH2 TX gain 33 dB for high-rate downlink', 'mission plan', 'flight director', 'APPLIED', CYAN);
+      if (id === 'lodrift') { this.loDrift = true; this.lo.k = 0.22; this.lo.tcal = this.T; this.lo.base = 0.05; this.lo.trim = 0; this.ch = 'CH1'; }
+    }
+    if (id === 'rain') { this.rainTarget = 7; this.ch = 'CH1'; }
+    if (id === 'mismatch') {
+      this.mismatchArmed = true; this.ch = 'CH1';
+      const a = this.approved.CH1, p = { ...this.profiles.find((x) => x.name === a.profile) || a, freq: a.freq - 20, name: a.profile };
+      this.queue({ kind: 'profile', ch: 'CH1', title: 'Retune ' + p.name + ' to ' + p.freq.toFixed(1) + ' MHz', profile: p, diff: [{ k: 'freq', a: a.freq.toFixed(1) + ' MHz', b: p.freq.toFixed(1) + ' MHz' }] });
+      this.role = 'op';
+    }
+    this.addLog('SCN', 'Scenario: ' + this.scenLabel(id), 'console', '—', '—', MUTED); this.forceUpdate();
+  }
+  scenLabel(id) { return { nominal: 'Nominal', intf: 'Interferer appears', thermal: 'Thermal runaway (high-power TX)', rain: 'Rain fade on X-band', mismatch: 'Silent config mismatch', lodrift: 'LO thermal drift' }[id]; }
+  queueFromEditor() {
+    const p = this.profiles.find((x) => x.id === this.edit); if (!p) return;
+    const a = this.approved[p.ch], diff = [];
+    if (a.profile !== p.name) diff.push({ k: 'profile', a: a.profile, b: p.name });
+    [['freq', ' MHz'], ['bw', ' MHz'], ['gain', ' dB'], ['mod', '']].forEach(([k, u]) => { if (a[k] !== p[k]) diff.push({ k, a: (k === 'freq' ? a[k].toFixed(1) : a[k]) + u, b: (k === 'freq' ? p[k].toFixed(1) : p[k]) + u }); });
+    if (!diff.length) diff.push({ k: 'no change', a: '—', b: 're-apply' });
+    this.queue({ kind: 'profile', ch: p.ch, title: 'Apply "' + p.name + '" to ' + p.ch, profile: { ...p }, diff });
+  }
+
+  renderVals() {
+    if (!this.profiles) this.init();
+    const ch = this.ch, a = this.approved[ch], d = this.dev[ch], m1 = this.m1 || this.measure('CH1'), m2 = this.m2 || this.measure('CH2');
+    const eb = m1.snr - 10 * log10(BITS[this.dev.CH1.mod]), b = ber(this.dev.CH1.mod, eb), locked = m1.snr >= LOCK[this.dev.CH1.mod];
+    const pr1 = predicted(this.approved.CH1, 'CH1').snr;
+    const metrics = ch === 'CH1' ? [
+      { label: 'SNR (Es/N0)', value: m1.snr.toFixed(1) + ' dB', sub: 'predicted ' + pr1.toFixed(1) + ' dB', color: m1.snr < pr1 - 4 ? CRIT : m1.snr < pr1 - 2 ? WARN : OK },
+      { label: 'Eb/N0', value: eb.toFixed(1) + ' dB', sub: this.dev.CH1.mod + ' · ' + BITS[this.dev.CH1.mod] + ' bit/sym', color: '#D6E2EC' },
+      { label: 'BER (uncoded, est.)', value: b < 1e-12 ? '< 1e-12' : b.toExponential(1), sub: 'theory for ' + this.dev.CH1.mod, color: b > 1e-3 ? CRIT : b > 1e-6 ? WARN : OK },
+      { label: 'Lock', value: locked ? 'LOCKED' : 'NO LOCK', sub: 'threshold ' + LOCK[this.dev.CH1.mod] + ' dB', color: locked ? OK : CRIT }
+    ] : [
+      { label: 'TX output', value: m2.pout.toFixed(1) + ' dBm', sub: 'predicted ' + predicted(this.approved.CH2, 'CH2').pout.toFixed(1) + ' dBm', color: Math.abs(m2.pout - predicted(this.approved.CH2, 'CH2').pout) > 1 ? WARN : OK },
+      { label: 'PA gain', value: (d.gain + d.gainErr).toFixed(2) + ' dB', sub: 'commanded ' + a.gain + ' dB', color: '#D6E2EC' },
+      { label: 'Symbol rate', value: (d.bw / (1 + ROLL)).toFixed(1) + ' Msym/s', sub: 'roll-off 0.20', color: '#D6E2EC' },
+      { label: 'Board temp', value: this.T.toFixed(1) + ' °C', sub: 'yellow 60 · red 70', color: this.T >= 70 ? CRIT : this.T >= 60 ? WARN : OK }
+    ];
+    const hv = this.healthVals(), lvls = hv.filter((x) => x.level > 0);
+    const dimRow = (key) => { const al = this.al[key]; if (!al) return { decl: '–', obs: '–', band: '–', color: MUTED, drift: '–', dcolor: MUTED, ocolor: '#D6E2EC' };
+      const pend = al.band === 0 && al.pend > 0 ? ' (breach ' + al.pend + '/' + SUSTAIN + ')' : al.band > 0 && al.clr > 0 ? ' (clearing ' + al.clr + '/' + CLEARN + ')' : '';
+      return { decl: al.decl, obs: al.obs, band: BAND[al.band], color: BCOL[al.band], ocolor: al.raw ? CRIT : '#D6E2EC', drift: (al.drift === 'GROWING' ? '↑ ' : al.drift === 'CONVERGING' ? '↓ ' : '→ ') + al.drift + pend, dcolor: al.drift === 'GROWING' ? WARN : al.drift === 'CONVERGING' ? CYAN : MUTED }; };
+    const s1 = this.chScore('CH1'), s2 = this.chScore('CH2'), total = (s1 + s2) / 2;
+    const ed = this.profiles.find((x) => x.id === this.edit) || this.profiles[0];
+    const checks = this.validate(ed), valid = checks.every((c) => c[0]);
+    const setF = (k, num) => (e) => { const v = num ? parseFloat(e.target.value) : e.target.value; ed[k] = v; this.forceUpdate(); };
+    const pendingN = this.cmds.filter((c) => c.status === 'PENDING').length;
+    const recs = this.recs.slice(0, 30).map((r) => { const open = r.end == null, band = open ? Math.max(1, (this.al[r.key] || {}).band || r.sev) : 0; return { id: r.id, dim: r.dim, slice: r.slice, state: open ? BAND[band] + ' · open' : 'CLOSED', color: open ? BCOL[band] : OK, border: open ? '#3A2E1C' : '#1F2C39', decl: r.decl, obs: r.obs, peak: r.peak.toFixed(2), start: hms(r.start), dur: hms((open ? this.t : r.end) - r.start), note: r.ctx + (r.conv ? ' ' + r.conv : '') }; });
+    const hints = {
+      nominal: 'Nominal: CH1 receives on X-band, CH2 transmits the X-band downlink. Edit a profile, queue it, then switch to Flight director to approve.',
+      intf: 'An interferer grows inside CH1. Watch SNR fall and BER rise. Fix: set "X-band wideband RX" to 7,900 MHz, queue it, approve it as Flight director.',
+      thermal: 'High-power TX pass at 33 dB gain. Board temperature heads past yellow toward red. Fix: lower "X-band downlink" gain to 20 dB and queue it before 70 °C.',
+      rain: 'Rain fade ramps to 7 dB on the X-band receive path. Measured SNR falls below the PerformanceModel prediction and the performance deviation alerts.',
+      mismatch: 'A retune is already queued. Switch to Flight director and approve it: the device will acknowledge, but report a different frequency. Then queue "re-send approved profile".',
+      lodrift: 'High-power TX heats the board and the LO drifts with temperature. Watch frequency calibration go GROWING, then WARN. Fix: queue "recalibrate LO and gain" and approve it.'
+    };
+    return {
+      specRef: this.refs.spec, wfRef: this.refs.wf, constRef: this.refs.cons, driftRef: this.refs.drift,
+      clock: new Date(EPOCH + this.t * 1000).toISOString().slice(11, 19) + ' UTC', playLabel: this.playing ? 'Pause' : 'Play', togglePlay: () => { this.playing = !this.playing; this.forceUpdate(); },
+      speeds: [1, 5, 20].map((v) => ({ label: v + '×', border: v === this.speed ? CYAN : '#2A3A4A', color: v === this.speed ? '#8BE3F3' : '#D6E2EC', pick: () => { this.speed = v; this.forceUpdate(); } })),
+      roles: [['op', 'Operator'], ['fd', 'Flight director']].map(([id, label]) => ({ label, pressed: String(this.role === id), bg: this.role === id ? (id === 'fd' ? '#4A3412' : '#16354A') : '#18232F', color: this.role === id ? (id === 'fd' ? '#FFD9A6' : '#8BE3F3') : '#AFC0CF', pick: () => { this.role = id; this.forceUpdate(); } })),
+      scenarios: ['nominal', 'intf', 'thermal', 'rain', 'mismatch', 'lodrift'].map((id) => ({ label: this.scenLabel(id), border: id === this.scen ? CYAN : '#2A3A4A', pick: () => this.scenario(id) })),
+      hint: hints[this.scen],
+      chTabs: ['CH1', 'CH2'].map((c) => ({ label: c === 'CH1' ? 'CH1 · RX' : 'CH2 · TX', border: c === ch ? CYAN : '#2A3A4A', color: c === ch ? '#8BE3F3' : '#D6E2EC', pick: () => { this.ch = c; this.forceUpdate(); } })),
+      view: { title: (ch === 'CH1' ? 'CH1 RX · ' : 'CH2 TX monitor · ') + a.profile, span: 'center ' + a.freq.toFixed(1) + ' MHz · span ' + Math.max(4, d.bw * 2.5).toFixed(0) + ' MHz · RBW ' + (Math.max(4, d.bw * 2.5) / 400 * 1000).toFixed(0) + ' kHz', chName: ch === 'CH1' ? 'CH1 RX' : 'CH2 TX',
+        mod: this.dev.CH1.mod + ' (CH1 RX)', lock: locked ? 'CARRIER LOCKED' : 'NO LOCK', lockColor: locked ? OK : CRIT, constNote: 'Symbols scatter as SNR drops; an in-band interferer smears them into rings. Crosses mark ideal points.' },
+      metrics, health: hv, alarms: this.alarms.slice(0, 20), noAlarms: !this.alarms.length, alarmSummary: lvls.length ? lvls.length + ' parameter' + (lvls.length === 1 ? '' : 's') + ' out of limits' : 'all within limits', alarmColor: lvls.length ? (lvls.some((x) => x.level === 2) ? CRIT : WARN) : OK,
+      profiles: this.profiles.map((p) => ({ name: p.name, ch: p.ch, border: p.id === this.edit ? CYAN : '#2A3A4A', pick: () => { this.edit = p.id; this.forceUpdate(); } })),
+      ed: { name: ed.name, ch: ed.ch, freq: isNaN(ed.freq) ? '' : ed.freq, bw: isNaN(ed.bw) ? '' : ed.bw, gain: isNaN(ed.gain) ? '' : ed.gain, mod: ed.mod, onName: setF('name'), onCh: setF('ch'), onFreq: setF('freq', true), onBw: setF('bw', true), onGain: setF('gain', true), onMod: setF('mod') },
+      checks: checks.map(([ok, text]) => ({ mark: ok ? 'PASS' : 'FAIL', color: ok ? OK : CRIT, tcolor: ok ? '#AFC0CF' : '#FFC2C2', text })),
+      cantQueue: !valid, cantDelete: this.profiles.length <= 1,
+      queueProfile: () => { if (valid) this.queueFromEditor(); this.forceUpdate(); },
+      cloneProfile: () => { const c = { ...ed, id: this.pid++, name: ed.name + ' (copy)' }; this.profiles.push(c); this.edit = c.id; this.addLog('—', 'Profile cloned: ' + c.name, 'operator', '—', '—', MUTED); this.forceUpdate(); },
+      deleteProfile: () => { if (this.profiles.length > 1) { this.profiles = this.profiles.filter((x) => x.id !== ed.id); this.edit = this.profiles[0].id; this.addLog('—', 'Profile deleted: ' + ed.name, 'operator', '—', '—', MUTED); this.forceUpdate(); } },
+      queueSummary: pendingN + ' awaiting approval',
+      noCmds: !this.cmds.length,
+      cmds: this.cmds.slice(0, 12).map((c) => ({ id: c.id, title: c.title, diff: c.diff, status: c.status, pending: c.status === 'PENDING', locked: this.role !== 'fd',
+        lockNote: this.role !== 'fd' ? 'Approval needs the Flight director role.' : '', color: c.status === 'VERIFIED' ? OK : c.status === 'PENDING' ? WARN : c.status === 'REJECTED' || c.status.includes('DIVERGED') ? CRIT : CYAN,
+        border: c.status === 'PENDING' ? '#4A3A1C' : c.status.includes('DIVERGED') ? '#5A2626' : '#1F2C39', meta: 'by ' + c.author + ' · ' + hms(c.t) + (c.approver ? ' · ' + c.approver + ' by flight director' : ''),
+        approve: () => { if (this.role !== 'fd') return; c.status = 'APPROVED'; c.approver = 'approved'; this.addLog(c.id, 'Approved: ' + c.title, c.author, 'flight director', 'APPROVED', OK); this.forceUpdate(); },
+        reject: () => { if (this.role !== 'fd') return; c.status = 'REJECTED'; c.approver = 'rejected'; this.addLog(c.id, 'Rejected: ' + c.title, c.author, 'flight director', 'REJECTED', CRIT); this.forceUpdate(); } })),
+      dc: dimRow('C|' + ch), dfq: dimRow('F|' + ch), dg: dimRow('G|' + ch), dpf: dimRow('P|' + ch), perfLabel: ch === 'CH1' ? 'Performance (SNR)' : 'Performance (TX dBm)',
+      score: { value: total.toFixed(1), color: scoreColor(total) },
+      slices: [
+        { kind: 'Channel', label: 'CH1 · RX', score: s1.toFixed(0), color: scoreColor(s1) },
+        { kind: 'Channel', label: 'CH2 · TX', score: s2.toFixed(0), color: scoreColor(s2) },
+        { kind: 'Active profile', label: this.approved[ch].profile, score: this.chScore(ch).toFixed(0), color: scoreColor(this.chScore(ch)) },
+        { kind: 'SDR unit · firmware', label: 'SDR-A · fw 3.4.1', score: total.toFixed(0), color: scoreColor(total) }
+      ],
+      disturb: [
+        { label: this.intf.on ? 'Clear: interferer' : 'Inject: interferer in CH1', border: this.intf.on ? WARN : '#2A3A4A', pick: () => { this.intf = this.intf.on ? { on: false, f: 0, p: 0 } : { on: true, f: this.approved.CH1.freq + 12, p: 0 }; this.addLog('DST', (this.intf.on ? 'Injected' : 'Cleared') + ': interferer', 'console', '—', '—', MUTED); this.forceUpdate(); } },
+        { label: this.loDrift ? 'Clear: thermal LO drift' : 'Inject: thermal LO drift', border: this.loDrift ? WARN : '#2A3A4A', pick: () => { this.loDrift = !this.loDrift; this.lo.k = this.loDrift ? 0.22 : 0.02; if (this.loDrift) { this.lo.tcal = this.T; this.lo.base = 0.05; } this.addLog('DST', (this.loDrift ? 'Injected' : 'Cleared') + ': thermal LO drift', 'console', '—', '—', MUTED); this.forceUpdate(); } },
+        { label: this.gainDrift ? 'Clear: gain drift on ' + this.gainDrift : 'Inject: gain drift on ' + ch, border: this.gainDrift ? WARN : '#2A3A4A', pick: () => { this.gainDrift = this.gainDrift ? null : ch; this.addLog('DST', (this.gainDrift ? 'Injected' : 'Cleared') + ': gain calibration drift', 'console', '—', '—', MUTED); this.forceUpdate(); } },
+        { label: this.mismatchArmed ? 'Disarm: silent config mismatch' : 'Arm: silent config mismatch', border: this.mismatchArmed ? WARN : '#2A3A4A', pick: () => { this.mismatchArmed = !this.mismatchArmed; this.addLog('DST', (this.mismatchArmed ? 'Armed' : 'Disarmed') + ': next profile command will be acknowledged with a different frequency', 'console', '—', '—', MUTED); this.forceUpdate(); } }
+      ],
+      qRecal: () => { const ppm = this.loPpm(); this.queue({ kind: 'recal', ch, title: 'Recalibrate LO and gain on ' + ch, diff: [{ k: 'LO trim', a: sgn(ppm, 2) + ' ppm', b: '0.00 ppm' }, { k: 'gain trim', a: sgn(d.gainErr, 2) + ' dB', b: '0.00 dB' }] }); this.forceUpdate(); },
+      qResend: () => { const ap = this.approved[ch]; this.queue({ kind: 'resend', ch, title: 'Re-send approved profile "' + ap.profile + '" to ' + ch, profile: { ...ap, name: ap.profile }, diff: [{ k: 'reported', a: d.freq.toFixed(1) + ' MHz', b: ap.freq.toFixed(1) + ' MHz' }] }); this.forceUpdate(); },
+      recs, noRecs: !recs.length, recCount: this.recs.length + ' record' + (this.recs.length === 1 ? '' : 's'),
+      log: this.log.slice(0, 14)
+    };
+  }
+}
+</script>
+<script src="../assets/preact.min.js"></script>
+<script src="../assets/dc-lite.js"></script>
+</body>
+</html>

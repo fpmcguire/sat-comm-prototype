@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Satcom operator-console prototypes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0F14;color:#D6E2EC;font:15px/1.55 Inter,system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:48px 24px 64px;display:flex;flex-direction:column;gap:28px}
+h1{margin:0;font-size:30px;letter-spacing:-.01em}
+.lede{margin:6px 0 0;color:#AFC0CF;max-width:720px}
+.tag{display:inline-block;font-size:11px;color:#0A0F14;background:#F2A33A;border-radius:4px;padding:2px 7px;font-weight:600;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.card{background:#111922;border:1px solid #1F2C39;border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.card h2{margin:0;font-size:19px}
+.card p{margin:0;color:#AFC0CF;font-size:14px}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12.5px;color:#93A6B8}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px}
+a.btn{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:8px;text-decoration:none;font-weight:500;font-size:14px;border:1px solid #2A3A4A;color:#D6E2EC;background:#18232F}
+a.btn.primary{border-color:#3FC8E4;color:#8BE3F3}
+a.btn:hover{border-color:#8BE3F3}
+.demo{background:#0F1A24;border:1px solid #1F2C39;border-radius:12px;padding:18px 20px}
+.demo h3{margin:0 0 8px;font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:#93A6B8}
+.demo ol{margin:0;padding-left:20px;color:#D6E2EC}
+footer{color:#93A6B8;font-size:13px;border-top:1px solid #1F2C39;padding-top:18px}
+a{color:#3FC8E4}
+</style>
+</head>
+<body>
+<main>
+<header>
+<span class="tag">PROTOTYPES · SIMULATED DATA</span>
+<h1>Satcom operator consoles</h1>
+<p class="lede">Two simulated operator tools for satellite payload hardware: phased-array antennas, software-defined radios and the payloads they live on. Each one runs a <em>declared</em> model next to a simulated truth, and an alignment panel, based on a personal data deviation methodology, tracks how far the two have drifted apart, so drift is caught before it turns into an outage.</p>
+</header>
+
+<div class="grid">
+<section class="card">
+<h2>leo-beam-sim</h2>
+<div class="mono">Ka-band phased-array LEO constellation console</div>
+<p>96 simulated satellites over a world map with day/night shading. Beams follow aircraft, ships and fixed sites with handovers. Includes a phased-array inspector (phase map, array pattern, grating-lobe warning), a declared vs observed link budget, a beam scheduler, and an alignment panel for margin, orbit and pointing drift.</p>
+<div class="actions">
+<a class="btn primary" href="prototypes/leo-beam-sim.html">Open prototype</a>
+<a class="btn" href="about/leo-beam-sim.html">About</a>
+<a class="btn" href="https://github.com/fpmcguire/sat-comm-prototype/blob/main/docs/leo-beam-sim-product.md">Product definition</a>
+</div>
+</section>
+<section class="card">
+<h2>sdr-payload-console</h2>
+<div class="mono">Software-defined radio payload operator console</div>
+<p>Live spectrum, waterfall, constellation diagram, link metrics and health limits. Profiles are edited and validated, and every command needs Flight director approval. The alignment panel tracks configuration, frequency calibration, gain calibration and link performance.</p>
+<div class="actions">
+<a class="btn primary" href="prototypes/sdr-payload-console.html">Open prototype</a>
+<a class="btn" href="about/sdr-payload-console.html">About</a>
+<a class="btn" href="https://github.com/fpmcguire/sat-comm-prototype/blob/main/docs/sdr-payload-console-product.md">Product definition</a>
+</div>
+</section>
+</div>
+
+<section class="demo">
+<h3>Two-minute demo</h3>
+<ol>
+<li>Open <a href="prototypes/sdr-payload-console.html">sdr-payload-console</a> and click <strong>Silent config mismatch</strong>.</li>
+<li>Switch the role to <strong>Flight director</strong> and press <strong>Approve and uplink</strong>. The device acknowledges, but reports a different frequency, and the alignment panel goes CRIT straight away.</li>
+<li>Click <strong>Queue: re-send approved profile</strong>, approve it, and watch the configuration converge back to OK.</li>
+<li>In <a href="prototypes/leo-beam-sim.html">leo-beam-sim</a>, try <strong>Rain fade over Austin</strong>, then inject a phase-shifter fault and run <strong>Corrective: recalibrate beams</strong>.</li>
+</ol>
+</section>
+
+<footer>All satellites, terminals, devices and telemetry are simulated with simplified, documented models. This is a personal learning project and is not a product of, or affiliated with, any company. Source: <a href="https://github.com/fpmcguire/sat-comm-prototype">github.com/fpmcguire/sat-comm-prototype</a>.</footer>
+</main>
+</body>
+</html>

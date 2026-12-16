@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>About sdr-payload-console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0A0F14;color:#D6E2EC;font:16px/1.6 Inter,system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:40px 24px 64px;display:flex;flex-direction:column;gap:22px}
+nav{font-size:13.5px;color:#93A6B8}nav a{color:#3FC8E4;text-decoration:none}nav a:hover{text-decoration:underline}
+h1{margin:0;font-size:30px;letter-spacing:-.01em}h2{margin:8px 0 0;font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:#93A6B8}
+p,li{color:#C4D2DE}ul,ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px}p{margin:0}
+.tag{display:inline-block;font-size:11px;color:#0A0F14;background:#F2A33A;border-radius:4px;padding:2px 7px;font-weight:600;margin-bottom:10px}
+.lede{font-size:17px;color:#D6E2EC}
+a.btn{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border-radius:8px;text-decoration:none;font-weight:500;border:1px solid #3FC8E4;color:#8BE3F3;background:#18232F;align-self:flex-start}
+a.btn:hover{border-color:#8BE3F3}a{color:#3FC8E4}strong{color:#E8F0F6}
+.box{background:#111922;border:1px solid #1F2C39;border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+footer{color:#93A6B8;font-size:13px;border-top:1px solid #1F2C39;padding-top:16px}</style>
+</head>
+<body>
+<main>
+<nav><a href="../">← All prototypes</a> · <a href="../prototypes/sdr-payload-console.html">Open the sdr-payload-console prototype</a></nav>
+<header><span class="tag">ABOUT · SIMULATED DATA</span><h1>sdr-payload-console</h1></header>
+
+<p class="lede">An operator console for a software-defined radio (SDR) payload: live RF views, link metrics, health telemetry, and configuration profiles that only go to the radio after a person approves them.</p>
+<h2>Why it matters</h2>
+<p>A software-defined payload can be reconfigured in orbit. That flexibility means the operator has to confirm that the radio is really running the approved configuration, and catch slow calibration drift, such as the local oscillator (LO) frequency shifting with temperature, or gain drifting, before it costs link performance.</p>
+<h2>What you see</h2>
+<ul>
+<li><strong>RF views:</strong> live spectrum with peak hold, a waterfall and a constellation diagram for each channel.</li>
+<li><strong>Link metrics:</strong> SNR, Eb/N0, estimated BER and carrier lock.</li>
+<li><strong>Health telemetry:</strong> board temperature, power, FPGA load and voltage rails against limits, with alarms.</li>
+<li><strong>Configuration profiles:</strong> edit, clone and validate profiles (tuning range, bandwidth, gain, power, thermal, channel overlap). Every command waits in a queue for <strong>Flight director</strong> approval.</li>
+<li><strong>Alignment panel:</strong> configuration, frequency calibration, gain calibration and link performance, approved profile vs device truth, banded OK / WARN / CRIT with drift rate and a health score.</li>
+</ul>
+<h2>Try it</h2>
+<div class="box"><ol>
+<li>Click <strong>Silent config mismatch</strong>.</li>
+<li>Switch to <strong>Flight director</strong> and press <strong>Approve and uplink</strong>. The device acknowledges, but reports a different frequency, and the configuration check goes CRIT straight away.</li>
+<li>Click <strong>Queue: re-send approved profile</strong>, approve it, and watch it converge back to OK.</li>
+<li>For calibration drift, try the <strong>LO thermal drift</strong> scenario and watch frequency calibration drift as the board heats up. Recalibration is another command that goes through approval: <strong>Queue: recalibrate LO and gain</strong>.</li>
+</ol></div>
+<a class="btn" href="../prototypes/sdr-payload-console.html">Open the prototype</a>
+<footer>Both prototypes are simulated operator tools for satellite payload hardware: phased-array antennas, software-defined radios and the payloads they live on. Each one runs a declared model next to a simulated truth, and an alignment panel, based on a personal data deviation methodology, tracks how far the two have drifted apart. All data is simulated with simplified models. This is a personal learning project and is not a product of, or affiliated with, any company. <a href="https://github.com/fpmcguire/sat-comm-prototype/blob/main/docs/sdr-payload-console-product.md">Product definition</a>.</footer>
+</main>
+</body>
+</html>

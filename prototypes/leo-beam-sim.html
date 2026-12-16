@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>leo-beam-sim operator console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A0F14}
+a{color:#3FC8E4}a:hover{color:#8BE3F3}
+.p{background:#111922;border:1px solid #1F2C39;border-radius:10px;padding:14px 16px;min-width:0;box-sizing:border-box}
+.h{margin:0 0 10px;font:600 11.5px/1.2 Inter,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#93A6B8}
+.m{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.b{font:500 13px Inter,sans-serif;color:#D6E2EC;background:#18232F;border:1px solid #2A3A4A;border-radius:7px;padding:0 12px;min-height:38px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.b:hover{border-color:#3FC8E4}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:12.5px}
+.t th,.t td{padding:5px 6px;border-bottom:1px solid #1C2733;text-align:right;white-space:nowrap}
+.t th[scope=row]{text-align:left;font-weight:400;color:#AFC0CF}
+.t thead th{color:#93A6B8;font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+input[type=range]{accent-color:#3FC8E4;width:100%}
+select{font:500 13px Inter,sans-serif;color:#D6E2EC;background:#18232F;border:1px solid #2A3A4A;border-radius:7px;min-height:38px;padding:0 8px}
+canvas{display:block;width:100%}
+</style>
+<style>
+.dc-back{display:block;background:#070B0F;border-bottom:1px solid #1F2C39;padding:8px 20px;font:500 12.5px Inter,system-ui,sans-serif;color:#93A6B8}
+.dc-back a{color:#3FC8E4;text-decoration:none}.dc-back a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<nav class="dc-back"><a href="../">← All prototypes</a> · <a href="../about/leo-beam-sim.html">About this prototype</a> · Simulated data, learning project. Not affiliated with any company.</nav>
+<div id="dc-root"></div>
+<script type="text/x-dc-template" id="dc-template">
+<div style="min-height: 100vh; background: #0A0F14; color: #D6E2EC; font-family: Inter, system-ui, sans-serif; font-size: 13px; padding: 18px 20px 28px; box-sizing: border-box">
+<div style="max-width: 1680px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px">
+<div style="display: flex; flex-direction: column; gap: 3px; margin-right: auto">
+<div style="display: flex; align-items: center; gap: 10px">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3FC8E4" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-30 12 12)"></ellipse><circle cx="19.5" cy="7.6" r="1.3" fill="#3FC8E4"></circle></svg>
+<h1 style="margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -0.01em">leo-beam-sim</h1>
+<span style="font-size: 11px; color: #0A0F14; background: #F2A33A; border-radius: 4px; padding: 2px 7px; font-weight: 600">PROTOTYPE · SIMULATED DATA</span>
+</div>
+<div style="color: #93A6B8; font-size: 12.5px">Ka-band phased-array LEO constellation · Walker 96/8/1, 53°, 1,100 km · 19.7 GHz downlink · 32×32 element arrays</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+<div class="m" style="font-size: 15px; padding: 0 12px; min-height: 38px; display: flex; align-items: center; background: #111922; border: 1px solid #1F2C39; border-radius: 7px">{{ clock }}</div>
+<button type="button" class="b" onClick="{{ togglePlay }}" aria-label="{{ playLabel }}">
+<sc-if value="{{ playing }}" hint-placeholder-val="{{ true }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="#D6E2EC" aria-hidden="true"><rect x="5" y="4" width="5" height="16"></rect><rect x="14" y="4" width="5" height="16"></rect></svg></sc-if>
+<sc-if value="{{ paused }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="#D6E2EC" aria-hidden="true"><path d="M6 4l14 8-14 8z"></path></svg></sc-if>
+{{ playLabel }}</button>
+<button type="button" class="b" onClick="{{ step }}">Step +10 s</button>
+<sc-for list="{{ speeds }}" as="sp" hint-placeholder-count="4">
+<button type="button" class="b m" onClick="{{ sp.pick }}" style="border-color: {{ sp.border }}; color: {{ sp.color }}">{{ sp.label }}</button>
+</sc-for>
+</div>
+</header>
+
+<nav style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px" aria-label="Scenarios">
+<span style="color: #93A6B8; font-size: 12px; margin-right: 4px">Scenario</span>
+<sc-for list="{{ scenarios }}" as="sc" hint-placeholder-count="4">
+<button type="button" class="b" onClick="{{ sc.pick }}" style="border-color: {{ sc.border }}">{{ sc.label }}</button>
+</sc-for>
+<span style="color: #93A6B8; font-size: 12px; margin-left: 10px">{{ scenarioHint }}</span>
+</nav>
+
+<div style="display: flex; flex-wrap: wrap; gap: 14px">
+<section class="p" style="flex: 999 1 720px; padding: 12px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 8px">
+<h2 class="h" style="margin: 0">Ground tracks, footprints and active beams</h2>
+<div style="display: flex; gap: 14px; flex-wrap: wrap; font-size: 11.5px; color: #93A6B8">
+<span><span style="color: #3FC8E4">━</span> active beam</span><span><span style="color: #F2A33A">━</span> margin &lt; 1 dB</span><span><span style="color: #FF6B6B">━</span> margin &lt; 0 dB</span><span>▲ aircraft · ◆ ship · ■ fixed</span><span>shaded: night side</span>
+</div>
+</div>
+<canvas ref="{{ mapRef }}" style="aspect-ratio: 2 / 1; border-radius: 6px; background: #0B1620" role="img" aria-label="World map with satellite positions, coverage and beams"></canvas>
+</section>
+<section class="p" style="flex: 1 1 330px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 class="h" style="margin: 0">User terminals</h2>
+<span class="m" style="font-size: 12px; color: {{ alarmColor }}">{{ alarmSummary }}</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-height: 520px; overflow-y: auto; padding-right: 2px">
+<sc-for list="{{ tiles }}" as="tl" hint-placeholder-count="7">
+<button type="button" onClick="{{ tl.pick }}" style="text-align: left; font-family: Inter, sans-serif; color: #D6E2EC; background: {{ tl.bg }}; border: 1px solid {{ tl.border }}; border-radius: 8px; padding: 9px 10px; cursor: pointer; display: flex; flex-direction: column; gap: 3px; min-width: 0">
+<div style="display: flex; justify-content: space-between; gap: 6px; font-size: 12px"><span style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ tl.name }}</span><span class="m" style="color: {{ tl.color }}; font-size: 11px">{{ tl.status }}</span></div>
+<div class="m" style="font-size: 21px; font-weight: 600; color: {{ tl.color }}">{{ tl.margin }}<span style="font-size: 11px; color: #93A6B8; font-weight: 400"> dB margin</span></div>
+<div style="font-size: 11px; color: #93A6B8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ tl.kind }} · {{ tl.sat }} · el {{ tl.el }}°</div>
+<div class="m" style="font-size: 11px; color: #AFC0CF">{{ tl.modcod }}</div>
+</button>
+</sc-for>
+</div>
+</section>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 14px">
+<section class="p">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px">
+<h2 class="h">Phased-array inspector</h2>
+<span class="m" style="font-size: 11.5px; color: #93A6B8">{{ inspTitle }}</span>
+</div>
+<div style="display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<canvas ref="{{ gridRef }}" style="aspect-ratio: 1 / 1; border-radius: 4px; image-rendering: pixelated" role="img" aria-label="Element phase map of the 32 by 32 array"></canvas>
+<div style="font-size: 10.5px; color: #93A6B8; line-height: 1.35">Element phase, 0–360° as hue. Dark cells: failed elements.</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+<canvas ref="{{ afRef }}" style="aspect-ratio: 16 / 9" role="img" aria-label="Array factor cut in the steering plane"></canvas>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; font-size: 11px">
+<div><div style="color: #93A6B8">Scan θ₀</div><div class="m" style="font-size: 14px">{{ af.scan }}°</div></div>
+<div><div style="color: #93A6B8">3 dB beamwidth</div><div class="m" style="font-size: 14px">{{ af.bw }}°</div></div>
+<div><div style="color: #93A6B8">Scan loss</div><div class="m" style="font-size: 14px">{{ af.loss }} dB</div></div>
+</div>
+</div>
+</div>
+<div style="margin-top: 10px; display: flex; flex-direction: column; gap: 8px">
+<sc-if value="{{ af.grating }}" hint-placeholder-val="{{ false }}"><div style="background: #3A2410; border: 1px solid #F2A33A; color: #FFD9A6; border-radius: 6px; padding: 6px 10px; font-size: 12px">Grating lobe in visible space: d/λ = {{ af.dl }} exceeds 1 / (1 + sin θ₀) = {{ af.dlMax }} at this scan angle.</div></sc-if>
+<label style="display: grid; grid-template-columns: 150px minmax(0, 1fr) 50px; gap: 8px; align-items: center; font-size: 12px; color: #AFC0CF">Element spacing d/λ<input type="range" min="0.4" max="1.2" step="0.01" value="{{ dl }}" onChange="{{ onDl }}"><span class="m">{{ af.dl }}</span></label>
+<label style="display: grid; grid-template-columns: 150px minmax(0, 1fr) 50px; gap: 8px; align-items: center; font-size: 12px; color: #AFC0CF">Manual steer θ₀<input type="range" min="-70" max="70" step="1" value="{{ manTheta }}" onChange="{{ onMan }}"><span class="m">{{ manLabel }}</span></label>
+<div style="font-size: 11px; color: #93A6B8">Dashed: declared (ideal) pattern. Solid: achieved, with phase-shifter error and failed elements. Release manual steer by pressing <button type="button" class="b" onClick="{{ manOff }}" style="min-height: 26px; padding: 0 8px; font-size: 11.5px">Follow beam</button></div>
+</div>
+</section>
+
+<section class="p">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px">
+<h2 class="h">Link budget · {{ sel.name }}</h2>
+<span class="m" style="font-size: 11.5px; color: #93A6B8">{{ sel.sat }}</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; font-size: 11px">
+<div><div style="color: #93A6B8">Slant range</div><div class="m" style="font-size: 13.5px">{{ lb.range }} km</div></div>
+<div><div style="color: #93A6B8">Elev / Az</div><div class="m" style="font-size: 13.5px">{{ lb.el }}° / {{ lb.az }}°</div></div>
+<div><div style="color: #93A6B8">Doppler</div><div class="m" style="font-size: 13.5px">{{ lb.dop }} kHz</div></div>
+<div><div style="color: #93A6B8">ACM</div><div class="m" style="font-size: 13.5px">{{ lb.thr }} Mb/s</div></div>
+</div>
+<table class="t m">
+<thead><tr><th scope="col" style="width: 46%; text-align: left">Term</th><th scope="col" style="width: 27%">Declared</th><th scope="col" style="width: 27%">Observed</th></tr></thead>
+<tbody>
+<tr><th scope="row">EIRP per beam (dBW)</th><td>{{ lb.eirpD }}</td><td>{{ lb.eirpT }}</td></tr>
+<tr><th scope="row">Scan loss cos¹·³ (dB)</th><td>{{ lb.scanD }}</td><td>{{ lb.scanT }}</td></tr>
+<tr><th scope="row">Pointing loss (dB)</th><td>{{ lb.ptgD }}</td><td>{{ lb.ptgT }}</td></tr>
+<tr><th scope="row">Free-space path loss (dB)</th><td>{{ lb.fsplD }}</td><td>{{ lb.fsplT }}</td></tr>
+<tr><th scope="row">Gaseous absorption (dB)</th><td>{{ lb.gasD }}</td><td>{{ lb.gasT }}</td></tr>
+<tr><th scope="row">Rain attenuation (dB)</th><td>{{ lb.rainD }}</td><td style="color: {{ lb.rainC }}">{{ lb.rainT }}</td></tr>
+<tr><th scope="row">Terminal G/T (dB/K)</th><td>{{ lb.gt }}</td><td>{{ lb.gt }}</td></tr>
+<tr><th scope="row">C/N₀ (dBHz)</th><td>{{ lb.cn0D }}</td><td>{{ lb.cn0T }}</td></tr>
+<tr><th scope="row">Es/N₀ at 200 Msym/s (dB)</th><td>{{ lb.esD }}</td><td>{{ lb.esT }}</td></tr>
+<tr><th scope="row">Eb/N₀ (dB)</th><td>{{ lb.ebD }}</td><td>{{ lb.ebT }}</td></tr>
+<tr><th scope="row">Required Es/N₀ · {{ lb.target }}</th><td>{{ lb.req }}</td><td>{{ lb.req }}</td></tr>
+<tr><th scope="row" style="color: #D6E2EC; font-weight: 600">Link margin (dB)</th><td style="font-weight: 600">{{ lb.mD }}</td><td style="font-weight: 600; color: {{ lb.mC }}">{{ lb.mT }}</td></tr>
+</tbody>
+</table>
+<div style="font-size: 11px; color: #93A6B8; margin-top: 8px">Declared = network manager's clear-sky LinkModel from the last TLE. Observed = truth simulator. Simplified models: ITU-style rain approximation, cos^n scan loss, DVB-S2X thresholds.</div>
+</section>
+
+<section class="p" style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap">
+<h2 class="h" style="margin: 0">Beam scheduler</h2>
+<label style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #AFC0CF">Beams / satellite
+<select value="{{ capStr }}" onChange="{{ onCap }}"><sc-for list="{{ capOpts }}" as="co" hint-placeholder-count="5"><option value="{{ co }}">{{ co }}</option></sc-for></select></label>
+</div>
+<div class="m" style="font-size: 11.5px; color: #93A6B8">{{ schedSummary }}</div>
+<div style="display: flex; flex-direction: column; gap: 5px; max-height: 170px; overflow-y: auto">
+<sc-for list="{{ util }}" as="u" hint-placeholder-count="5">
+<div style="display: grid; grid-template-columns: 64px minmax(0, 1fr) 40px; gap: 8px; align-items: center; font-size: 11.5px">
+<span class="m">{{ u.id }}</span>
+<div style="height: 9px; background: #1A2633; border-radius: 3px; overflow: hidden"><div style="height: 100%; width: {{ u.pct }}; background: {{ u.color }}"></div></div>
+<span class="m" style="text-align: right; color: {{ u.color }}">{{ u.txt }}</span>
+</div>
+</sc-for>
+</div>
+<h3 class="h" style="margin: 4px 0 0">Handover log</h3>
+<div class="m" style="display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; max-height: 210px; overflow-y: auto">
+<sc-for list="{{ log }}" as="lg" hint-placeholder-count="6">
+<div style="display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 8px; border-bottom: 1px solid #1A2531; padding-bottom: 4px"><span style="color: #93A6B8">{{ lg.t }}</span><span style="color: {{ lg.color }}">{{ lg.text }}</span></div>
+</sc-for>
+</div>
+</section>
+</div>
+
+<section class="p" style="border-color: #26445A">
+<div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 12px">
+<div>
+<h2 class="h" style="margin: 0 0 4px; color: #8BE3F3">Alignment · declared model vs observed truth</h2>
+<div style="color: #93A6B8; font-size: 12px">Is the constellation still doing what the network manager believes it is doing? A breach becomes an alert only after {{ sustainN }} consecutive ticks and clears after {{ clearN }}.</div>
+</div>
+<div style="display: flex; gap: 16px; align-items: baseline">
+<span style="color: #93A6B8; font-size: 12px">Constellation LinkHealthScore</span>
+<span class="m" style="font-size: 30px; font-weight: 600; color: {{ health.color }}">{{ health.score }}</span>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 8px; min-width: 0">
+<div style="font-size: 12px; color: #AFC0CF">Selected link: <span style="font-weight: 600; color: #D6E2EC">{{ sel.name }}</span> via <span class="m">{{ sel.sat }}</span></div>
+<div style="overflow-x: auto">
+<table class="t m" style="font-size: 11.5px">
+<thead><tr><th scope="col" style="width: 22%; text-align: left">Dimension</th><th scope="col" style="width: 14%">Declared</th><th scope="col" style="width: 14%">Observed</th><th scope="col" style="width: 13%">Envelope</th><th scope="col" style="width: 13%">Band</th><th scope="col" style="width: 24%">Drift rate</th></tr></thead>
+<tbody>
+<tr><th scope="row">Link margin</th><td>{{ dm.decl }}</td><td>{{ dm.obs }}</td><td>±1.5 dB</td><td style="color: {{ dm.color }}; font-weight: 600">{{ dm.band }}</td><td style="color: {{ dm.dcolor }}; white-space: normal">{{ dm.drift }}</td></tr>
+<tr><th scope="row">Orbit position</th><td>{{ dO.decl }}</td><td>{{ dO.obs }}</td><td>±1.0 km</td><td style="color: {{ dO.color }}; font-weight: 600">{{ dO.band }}</td><td style="color: {{ dO.dcolor }}; white-space: normal">{{ dO.drift }}</td></tr>
+<tr><th scope="row">Beam pointing</th><td>{{ dp.decl }}</td><td>{{ dp.obs }}</td><td>±0.5°</td><td style="color: {{ dp.color }}; font-weight: 600">{{ dp.band }}</td><td style="color: {{ dp.dcolor }}; white-space: normal">{{ dp.drift }}</td></tr>
+</tbody>
+</table>
+</div>
+<canvas ref="{{ driftRef }}" style="aspect-ratio: 3 / 1; border-radius: 4px" role="img" aria-label="Deviation history for margin, orbit and pointing, with OK, WARN and CRIT bands"></canvas>
+<div style="display: flex; gap: 14px; flex-wrap: wrap; font-size: 11px; color: #93A6B8"><span><span style="color: #3FC8E4">━</span> margin</span><span><span style="color: #C79BFF">━</span> orbit</span><span><span style="color: #F2A33A">━</span> pointing</span><span>y: |Δ| / envelope · OK ≤ 1 · WARN ≤ 2 · CRIT &gt; 2</span></div>
+<div style="font-size: 11.5px; color: #AFC0CF">{{ sel.context }}</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px; min-width: 0">
+<h3 class="h" style="margin: 0">Identity slices</h3>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{ slices }}" as="s" hint-placeholder-count="3">
+<div style="background: #0E151D; border: 1px solid #1F2C39; border-radius: 8px; padding: 8px 10px">
+<div style="font-size: 11.5px; color: #93A6B8">{{ s.label }}</div>
+<div class="m" style="font-size: 22px; font-weight: 600; color: {{ s.color }}">{{ s.score }}</div>
+<div style="font-size: 11px; color: #93A6B8">{{ s.sub }}</div>
+</div>
+</sc-for>
+</div>
+<div style="font-size: 11.5px; color: #93A6B8">Weakest satellites (weights: margin 0.4, orbit 0.3, pointing 0.3)</div>
+<div style="display: flex; flex-direction: column; gap: 5px">
+<sc-for list="{{ worst }}" as="w" hint-placeholder-count="5">
+<div style="display: grid; grid-template-columns: 60px minmax(0, 1fr) 30px 118px; gap: 8px; align-items: center; font-size: 11.5px">
+<span class="m">{{ w.id }}</span>
+<div style="height: 8px; background: #1A2633; border-radius: 3px; overflow: hidden"><div style="height: 100%; width: {{ w.pct }}; background: {{ w.color }}"></div></div>
+<span class="m" style="text-align: right; color: {{ w.color }}">{{ w.score }}</span>
+<span class="m" style="color: #93A6B8; font-size: 10.5px; white-space: nowrap">{{ w.note }}</span>
+</div>
+</sc-for>
+</div>
+<h3 class="h" style="margin: 6px 0 0">Inject and clear disturbances</h3>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: center">
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; color: #AFC0CF">Rain cell
+<select value="{{ rainLoc }}" onChange="{{ onRainLoc }}"><sc-for list="{{ rainOpts }}" as="ro" hint-placeholder-count="5"><option value="{{ ro.id }}">{{ ro.label }}</option></sc-for></select></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; color: #AFC0CF">Rain rate {{ rainRate }} mm/h
+<input type="range" min="0" max="50" step="1" value="{{ rainRate }}" onChange="{{ onRainRate }}"></label>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button type="button" class="b" onClick="{{ toggleStale }}" style="border-color: {{ dist.staleB }}">{{ dist.staleL }}</button>
+<button type="button" class="b" onClick="{{ togglePhase }}" style="border-color: {{ dist.phaseB }}">{{ dist.phaseL }}</button>
+<button type="button" class="b" onClick="{{ toggleFail }}" style="border-color: {{ dist.failB }}">{{ dist.failL }}</button>
+<button type="button" class="b" onClick="{{ recal }}" style="border-color: #3FC8E4; color: #8BE3F3">Corrective: recalibrate beams</button>
+</div>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px; min-width: 0">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h3 class="h" style="margin: 0">DeviationRecord · append-only</h3><span class="m" style="font-size: 11.5px; color: #93A6B8">{{ recCount }}</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px; max-height: 420px; overflow-y: auto">
+<sc-if value="{{ noRecs }}" hint-placeholder-val="{{ false }}"><div style="color: #93A6B8; font-size: 12px; border: 1px dashed #2A3A4A; border-radius: 8px; padding: 12px">No sustained deviations yet. Inject a disturbance, or play the "Rain fade over Austin" scenario.</div></sc-if>
+<sc-for list="{{ recs }}" as="r" hint-placeholder-count="3">
+<div style="background: #0E151D; border: 1px solid {{ r.border }}; border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 3px">
+<div style="display: flex; justify-content: space-between; gap: 8px; font-size: 12px"><span><span class="m" style="color: #93A6B8">{{ r.id }}</span> <span style="font-weight: 600">{{ r.dim }}</span> · {{ r.slice }}</span><span class="m" style="color: {{ r.color }}; font-weight: 600">{{ r.state }}</span></div>
+<div class="m" style="font-size: 11px; color: #AFC0CF">declared {{ r.decl }} · observed {{ r.obs }} · peak {{ r.peak }}×env</div>
+<div class="m" style="font-size: 11px; color: #93A6B8">start {{ r.start }} · duration {{ r.dur }}</div>
+<div style="font-size: 11px; color: #93A6B8">{{ r.note }}</div>
+</div>
+</sc-for>
+</div>
+</div>
+</div>
+</section>
+
+<footer style="color: #6F8295; font-size: 11.5px; line-height: 1.5">Personal learning prototype for the leo-beam-sim project, built with a personal AI-assisted workflow. All satellites, terminals and telemetry are simulated with simplified, documented models (circular Walker orbits, ITU-style rain approximation, ideal planar array). It is not a product of, and is not affiliated with, any satellite company.</footer>
+</div>
+</div>
+</script>
+<script type="text/x-dc" id="dc-logic" data-props='{"$preview":{"width":1440,"height":2000}}'>
+const D = Math.PI / 180, RE = 6371, ALT = 1100, A = RE + ALT, MU = 398600.4418, WE = 7.2921159e-5;
+const NM = Math.sqrt(MU / (A * A * A)), INC = 53 * D, FGHZ = 19.7, CKM = 299792.458, RS_DB = 83.01;
+const MINEL = 25, MAXSCAN = 60, NEL = 32, SUSTAIN = 6, CLEARN = 8;
+const EPOCH = Date.UTC(2026, 11, 16, 15, 30, 0);
+const MODCODS = [
+  ['QPSK 1/4', -2.35, 0.49], ['QPSK 1/2', 1.0, 0.99], ['QPSK 3/4', 4.03, 1.49], ['8PSK 2/3', 6.62, 1.98],
+  ['8PSK 3/4', 7.91, 2.23], ['16APSK 3/4', 10.21, 2.97], ['16APSK 5/6', 11.61, 3.3], ['32APSK 3/4', 12.73, 3.7], ['32APSK 5/6', 14.28, 4.12]
+];
+const OK = '#4FD18B', WARN = '#F2A33A', CRIT = '#FF6B6B', CYAN = '#3FC8E4', MUTED = '#93A6B8';
+const RAIN_LOCS = { off: null, aus: [30.27, -97.74, 'Austin, TX'], ber: [52.52, 13.4, 'Berlin'], natl: [49.5, -35, 'North Atlantic'], gulf: [28.2, -91.5, 'Gulf of Mexico'] };
+const log10 = Math.log10;
+function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function ecef(lat, lon, h) { const r = RE + (h || 0), la = lat * D, lo = lon * D; return [r * Math.cos(la) * Math.cos(lo), r * Math.cos(la) * Math.sin(lo), r * Math.sin(la)]; }
+function toLL(v) { const r = Math.hypot(v[0], v[1], v[2]); return [Math.asin(v[2] / r) / D, Math.atan2(v[1], v[0]) / D]; }
+function satPos(s, t, alongKm) {
+  const u = s.m0 + NM * t + (alongKm || 0) / A, cO = Math.cos(s.raan), sO = Math.sin(s.raan), cu = Math.cos(u), su = Math.sin(u), ci = Math.cos(INC), si = Math.sin(INC);
+  const x = A * (cO * cu - sO * su * ci), y = A * (sO * cu + cO * su * ci), z = A * su * si, th = WE * t + 1.2;
+  return [Math.cos(th) * x + Math.sin(th) * y, -Math.sin(th) * x + Math.cos(th) * y, z];
+}
+function geom(sv, gv) {
+  const d = [sv[0] - gv[0], sv[1] - gv[1], sv[2] - gv[2]], R = Math.hypot(d[0], d[1], d[2]);
+  const gr = Math.hypot(gv[0], gv[1], gv[2]), up = [gv[0] / gr, gv[1] / gr, gv[2] / gr];
+  const el = Math.asin((d[0] * up[0] + d[1] * up[1] + d[2] * up[2]) / R);
+  const lon = Math.atan2(gv[1], gv[0]), lat = Math.asin(up[2]);
+  const e = [-Math.sin(lon), Math.cos(lon), 0], n = [-Math.sin(lat) * Math.cos(lon), -Math.sin(lat) * Math.sin(lon), Math.cos(lat)];
+  const az = Math.atan2(d[0] * e[0] + d[1] * e[1], d[0] * n[0] + d[1] * n[1] + d[2] * n[2]);
+  const sr = Math.hypot(sv[0], sv[1], sv[2]);
+  const scan = Math.acos(Math.max(-1, Math.min(1, (sv[0] * d[0] + sv[1] * d[1] + sv[2] * d[2]) / (sr * R))));
+  const slon = Math.atan2(sv[1], sv[0]), slat = Math.asin(sv[2] / sr), se = [-Math.sin(slon), Math.cos(slon), 0];
+  const sn = [-Math.sin(slat) * Math.cos(slon), -Math.sin(slat) * Math.sin(slon), Math.cos(slat)];
+  const phi = Math.atan2(-(d[0] * sn[0] + d[1] * sn[1] + d[2] * sn[2]), -(d[0] * se[0] + d[1] * se[1]));
+  return { R, el: el / D, az: ((az / D) + 360) % 360, scan: scan / D, phi };
+}
+function rainAtt(rate, el) {
+  if (!rate) return 0;
+  const g = 0.0751 * Math.pow(rate, 1.099), s = Math.sin(Math.max(el, 5) * D), Ls = 4 / s, LG = Ls * Math.cos(Math.max(el, 5) * D);
+  return g * Ls / (1 + LG / (35 * Math.exp(-0.015 * rate)));
+}
+function budget(g, gt, rain, ptgDeg, arrLoss) {
+  const bw = 3.17 / Math.max(0.2, Math.cos(g.scan * D));
+  const eirp = 36 - arrLoss, fspl = 92.45 + 20 * log10(g.R) + 20 * log10(FGHZ), scan = 13 * log10(1 / Math.max(0.05, Math.cos(g.scan * D)));
+  const gas = 0.35 / Math.max(Math.sin(g.el * D), 0.09), ptg = 12 * Math.pow(ptgDeg / bw, 2);
+  const cn0 = eirp - fspl - scan - gas - rain - ptg + gt + 228.6, es = cn0 - RS_DB;
+  let mc = 0; for (let i = 0; i < MODCODS.length; i++) if (MODCODS[i][1] + 0.5 <= es) mc = i;
+  return { eirp, fspl, scan, gas, rain, ptg, gt, cn0, es, mc, eb: es - 10 * log10(MODCODS[mc][2]), bw };
+}
+function slerp(a, b, f) {
+  const va = ecef(a[0], a[1], 0), vb = ecef(b[0], b[1], 0), dot = (va[0] * vb[0] + va[1] * vb[1] + va[2] * vb[2]) / (RE * RE), om = Math.acos(Math.max(-1, Math.min(1, dot)));
+  if (om < 1e-6) return a; const s1 = Math.sin((1 - f) * om) / Math.sin(om), s2 = Math.sin(f * om) / Math.sin(om);
+  return toLL([va[0] * s1 + vb[0] * s2, va[1] * s1 + vb[1] * s2, va[2] * s1 + vb[2] * s2]);
+}
+function gcKm(a, b) { const va = ecef(a[0], a[1], 0), vb = ecef(b[0], b[1], 0); return Math.acos(Math.max(-1, Math.min(1, (va[0] * vb[0] + va[1] * vb[1] + va[2] * vb[2]) / (RE * RE)))) * RE; }
+function fmt(v, d) { return (v >= 0 ? '' : '−') + Math.abs(v).toFixed(d == null ? 1 : d); }
+function sgn(v, d) { return (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(d == null ? 1 : d); }
+function hms(t) { const s = Math.max(0, Math.round(t)); return String(Math.floor(s / 3600)).padStart(2, '0') + ':' + String(Math.floor(s / 60) % 60).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+function clockStr(t) { const d = new Date(EPOCH + t * 1000); return d.toISOString().slice(11, 19) + ' UTC'; }
+function bandOf(r) { return r <= 1 ? 0 : r <= 2 ? 1 : 2; }
+const BAND = ['OK', 'WARN', 'CRIT'], BCOL = [OK, WARN, CRIT];
+function scoreColor(s) { return s >= 85 ? OK : s >= 65 ? WARN : CRIT; }
+
+class Component extends DCLogic {
+  init() {
+    const r = rng(7);
+    this.sats = [];
+    for (let p = 0; p < 8; p++) for (let k = 0; k < 12; k++) {
+      this.sats.push({ id: 'SAT-' + String(p * 12 + k + 1).padStart(2, '0'), raan: p * 45 * D, m0: (k * 30 + p * 3.75) * D, f: 0.6 + r() * 0.8, off: r() * 3600, tleEpoch: 0, phase: 0, fail: false, used: 0 });
+    }
+    this.baseTerms = [
+      { id: 'T1', name: 'Flight AX-210', kind: 'aircraft', route: [[40.64, -73.78], [51.47, -0.45]], v: 900, gt: 10, tgt: 2, pri: 3 },
+      { id: 'T2', name: 'Flight AX-455', kind: 'aircraft', route: [[50.03, 8.57], [25.25, 55.36]], v: 880, gt: 10, tgt: 2, pri: 3 },
+      { id: 'T3', name: 'MV Kestrel', kind: 'ship', route: [[21.3, -157.9], [33.7, -118.3]], v: 35, gt: 14, tgt: 3, pri: 2 },
+      { id: 'T4', name: 'MV Orca', kind: 'ship', route: [[1.3, 103.8], [6.9, 79.8]], v: 33, gt: 14, tgt: 3, pri: 2 },
+      { id: 'T5', name: 'Austin site', kind: 'fixed', pos: [30.27, -97.74], gt: 16, tgt: 4, pri: 1 },
+      { id: 'T6', name: 'Berlin site', kind: 'fixed', pos: [52.52, 13.4], gt: 16, tgt: 4, pri: 1 },
+      { id: 'T7', name: 'Reykjavik site', kind: 'fixed', pos: [64.13, -21.9], gt: 16, tgt: 4, pri: 1 }
+    ];
+    this.t = 0; this.speed = 60; this.playing = true; this.cap = 4; this.sel = 'T1'; this.scen = 'nominal';
+    this.rainLoc = 'off'; this.rainRate = 15; this.stale = false; this.phaseSat = null; this.failSat = null;
+    this.dl = 0.5; this.man = null; this.log = []; this.al = {}; this.recs = []; this.recN = 0; this.nextSched = 0; this.lastAction = {};
+    this.terms = this.baseTerms.map((b) => ({ ...b, prog0: Math.random() * 3000, t0: 0, sat: null, base: b.tgt, links: {}, link: null }));
+    this.terms[0].prog0 = 0.3 * gcKm(this.terms[0].route[0], this.terms[0].route[1]);
+    this.refs = { map: (el) => { this.mapEl = el; }, grid: (el) => { this.gridEl = el; }, af: (el) => { this.afEl = el; }, drift: (el) => { this.driftEl = el; } };
+    this.updateTle(); this.schedule(true);
+  }
+  componentDidMount() {
+    if (!this.sats) this.init();
+    this.running = true; this.last = performance.now(); this.lastUi = 0;
+    const loop = (now) => { if (!this.running) return; this.frame(now); this.raf = requestAnimationFrame(loop); };
+    this.raf = requestAnimationFrame(loop);
+    fetch('../assets/land-110m.json').then((r) => r.json()).then((p) => { this.land = p; this.landKey = ''; }).catch(() => {});
+  }
+  componentWillUnmount() { this.running = false; cancelAnimationFrame(this.raf); }
+
+  termPos(tm, t) {
+    if (tm.pos) return tm.pos;
+    const dist = gcKm(tm.route[0], tm.route[1]), s = (tm.prog0 + tm.v / 3600 * (t - tm.t0)) % (2 * dist);
+    const f = s <= dist ? s / dist : 2 - s / dist;
+    return slerp(tm.route[0], tm.route[1], f);
+  }
+  updateTle() {
+    for (const s of this.sats) {
+      if (!this.stale) s.tleEpoch = this.t - ((this.t + s.off) % 3600);
+      const ageH = (this.t - s.tleEpoch) / 3600;
+      s.err = (0.12 + 0.22 * Math.pow(Math.max(0, ageH), 1.5)) * s.f;
+    }
+  }
+  rainAt(ll) {
+    const loc = RAIN_LOCS[this.rainLoc]; if (!loc || !this.rainRate) return 0;
+    return gcKm(ll, loc) < 260 ? this.rainRate : 0;
+  }
+  evalLink(tm, s, t) {
+    const ll = tm.ll, gv = ecef(ll[0], ll[1], tm.kind === 'aircraft' ? 11 : 0);
+    const svD = satPos(s, t), svT = satPos(s, t, s.err), gD = geom(svD, gv), gT = geom(svT, gv);
+    const ptgOrbit = Math.atan(s.err / gT.R) / D, ptgT = (s.phase || 0) + (s.fail ? 0.18 : 0) + ptgOrbit;
+    const rain = rainAtt(this.rainAt(ll), gT.el);
+    const bD = budget(gD, tm.gt, 0, 0, 0), bT = budget(gT, tm.gt, rain, ptgT, s.fail ? 2.5 : 0);
+    const R2 = geom(satPos(s, t + 1, s.err), gv).R;
+    return { s, gD, gT, bD, bT, ptgT, rain, dop: -FGHZ * 1e9 * (R2 - gT.R) / CKM };
+  }
+  schedule(force) {
+    const t = this.t;
+    for (const s of this.sats) { s.used = 0; s.posD = satPos(s, t); s.ll = toLL(s.posD); }
+    for (const tm of this.terms) tm.ll = this.termPos(tm, t);
+    const order = [...this.terms].sort((a, b) => b.pri - a.pri || a.id.localeCompare(b.id));
+    for (const tm of order) {
+      const gv = ecef(tm.ll[0], tm.ll[1], 0), cands = [];
+      for (const s of this.sats) {
+        const g = geom(s.posD, gv);
+        if (g.el < MINEL || g.scan > MAXSCAN) continue;
+        const L = this.evalLink(tm, s, t); L.m = L.bT.es - MODCODS[tm.tgt][1]; cands.push(L);
+      }
+      const free = cands.filter((L) => L.s.used < this.cap).sort((a, b) => b.m - a.m);
+      const cur = tm.sat ? free.find((L) => L.s.id === tm.sat) : null;
+      let pick = null, reason = '';
+      if (cur && (cur.m >= 1 || !free.length || free[0].m - cur.m < 2)) pick = cur;
+      else if (free.length) {
+        pick = free[0];
+        if (tm.sat) {
+          const stillVis = cands.find((L) => L.s.id === tm.sat);
+          reason = !stillVis ? 'serving satellite set below ' + MINEL + '°' : (stillVis.s.used >= this.cap ? 'beam pre-empted by higher priority' : 'margin ' + fmt(stillVis.m) + ' dB < 1.0 dB');
+        }
+      }
+      if (pick) {
+        pick.s.used++;
+        if (tm.sat !== pick.s.id) {
+          const prev = tm.sat, pl = tm.link;
+          if (prev) { this.addLog(tm.name + ': ' + prev + ' → ' + pick.s.id + ' · el ' + (pl ? pl.gT.el.toFixed(0) : '–') + '° → ' + pick.gT.el.toFixed(0) + '° · ' + reason, CYAN); this.lastAction[tm.id] = 'handover to ' + pick.s.id; }
+          else if (!force) this.addLog(tm.name + ': acquired ' + pick.s.id + ' · el ' + pick.gT.el.toFixed(0) + '°', OK);
+          tm.sat = pick.s.id;
+        }
+        tm.link = pick;
+        if (pick.m < 0 && tm.tgt > 1) { tm.tgt--; this.addLog(tm.name + ': MODCOD step-down to ' + MODCODS[tm.tgt][0] + ' (margin ' + fmt(pick.m) + ' dB)', WARN); this.lastAction[tm.id] = 'MODCOD step-down'; }
+        else if (tm.tgt < tm.base && pick.m - (MODCODS[tm.tgt + 1][1] - MODCODS[tm.tgt][1]) > 2) { tm.tgt++; this.addLog(tm.name + ': MODCOD step-up to ' + MODCODS[tm.tgt][0], OK); }
+      } else {
+        if (tm.sat || force) this.addLog(tm.name + ': no beam available (' + cands.length + ' visible, all saturated)', CRIT);
+        tm.sat = null; tm.link = null;
+      }
+    }
+  }
+  addLog(text, color) { this.log.unshift({ t: hms(this.t), text, color }); if (this.log.length > 40) this.log.pop(); }
+  refreshLinks() {
+    for (const tm of this.terms) {
+      tm.ll = this.termPos(tm, this.t);
+      const s = tm.sat && this.sats.find((x) => x.id === tm.sat);
+      if (s) { tm.link = this.evalLink(tm, s, this.t); tm.link.m = tm.link.bT.es - MODCODS[tm.tgt][1]; tm.link.mD = tm.link.bD.es - MODCODS[tm.tgt][1]; }
+    }
+  }
+  frame(now) {
+    const dt = Math.min(0.1, (now - this.last) / 1000); this.last = now;
+    if (this.playing) {
+      this.t += dt * this.speed;
+      if (this.t >= this.nextSched) { this.updateTle(); this.schedule(false); this.nextSched = this.t + 10; }
+    }
+    for (const s of this.sats) { s.posD = satPos(s, this.t); s.ll = toLL(s.posD); }
+    for (const tm of this.terms) tm.ll = this.termPos(tm, this.t);
+    this.drawMap();
+    if (now - this.lastUi > 250) {
+      this.lastUi = now; this.refreshLinks();
+      if (this.playing) this.alignTick();
+      this.drawArray(); this.drawDrift(); this.forceUpdate();
+    }
+  }
+  ctx() {
+    const out = [];
+    if (this.rainLoc !== 'off' && this.rainRate) out.push('rain cell ' + this.rainRate + ' mm/h over ' + RAIN_LOCS[this.rainLoc][2]);
+    if (this.stale) out.push('TLE refresh paused');
+    if (this.phaseSat) out.push('phase-shifter fault on ' + this.phaseSat);
+    if (this.failSat) out.push('failed element block on ' + this.failSat);
+    return out;
+  }
+  alignOne(key, meta, delta, env, decl, obs) {
+    const a = this.al[key] || (this.al[key] = { hist: [], band: 0, pend: 0, clr: 0, rec: null });
+    const r = Math.abs(delta) / env, raw = bandOf(r);
+    a.hist.push(r); if (a.hist.length > 120) a.hist.shift();
+    Object.assign(a, { r, raw, decl, obs, meta, seen: this.tickN });
+    const h = a.hist.slice(-12), n = h.length;
+    let slope = 0; if (n > 3) { const mx = (n - 1) / 2, my = h.reduce((x, y) => x + y, 0) / n; let num = 0, den = 0; h.forEach((y, i) => { num += (i - mx) * (y - my); den += (i - mx) * (i - mx); }); slope = num / den; }
+    a.drift = slope > 0.015 ? 'GROWING' : slope < -0.015 ? 'CONVERGING' : 'STABLE'; a.slope = slope;
+    if (raw > 0) {
+      a.clr = 0;
+      if (a.band === 0) {
+        a.pend++;
+        if (a.pend >= SUSTAIN) {
+          a.band = raw; a.pend = 0;
+          const c = this.ctx();
+          a.rec = { id: 'DR-' + String(++this.recN).padStart(3, '0'), dim: meta.dim, slice: meta.slice, start: this.t, peak: r, decl, obs, sev: raw, end: null, ctx: c.length ? 'Context: ' + c.join('; ') + '.' : 'Context: no disturbance injected.', key, ent: meta.ent };
+          this.recs.unshift(a.rec);
+        }
+      } else if (raw > a.band) a.band = raw;
+    } else {
+      a.pend = 0;
+      if (a.band > 0) { a.clr++; if (a.clr >= CLEARN) { a.band = 0; a.clr = 0; if (a.rec) { a.rec.end = this.t; const act = this.lastAction[meta.ent]; a.rec.conv = act ? 'Verified back to OK after ' + act + '.' : 'Verified back to OK.'; a.rec = null; } } }
+    }
+    if (a.rec && r >= a.rec.peak) { a.rec.peak = r; a.rec.decl = decl; a.rec.obs = obs; a.rec.sev = Math.max(a.rec.sev, raw); }
+  }
+  alignTick() {
+    this.tickN = (this.tickN || 0) + 1;
+    for (const s of this.sats) { if (s.phase && s.recal) { s.phase *= 0.86; if (s.phase < 0.02) { s.phase = 0; s.recal = false; } } }
+    for (const s of this.sats) this.alignOne('O|' + s.id, { dim: 'Orbit position', slice: s.id, ent: s.id }, s.err, 1.0, '0.00 km', s.err.toFixed(2) + ' km');
+    for (const tm of this.terms) {
+      const L = tm.link; if (!L) continue;
+      const dm = L.m - L.mD;
+      this.alignOne('M|' + tm.id, { dim: 'Link margin', slice: tm.name + ' · ' + tm.kind + ' · beam ' + L.s.id, ent: tm.id }, dm, 1.5, fmt(L.mD) + ' dB', fmt(L.m) + ' dB');
+      this.alignOne('P|' + tm.id, { dim: 'Beam pointing', slice: tm.name + ' · beam ' + L.s.id, ent: tm.id }, L.ptgT, 0.5, '0.00°', L.ptgT.toFixed(2) + '°');
+    }
+  }
+  dev(key) { const a = this.al[key]; return a ? Math.min(1, a.r / 3) : 0; }
+  health() {
+    const per = {};
+    for (const s of this.sats) per[s.id] = { o: this.dev('O|' + s.id), m: [], p: [] };
+    for (const tm of this.terms) if (tm.link) { per[tm.sat].m.push(this.dev('M|' + tm.id)); per[tm.sat].p.push(this.dev('P|' + tm.id)); }
+    const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+    const scores = this.sats.map((s) => { const q = per[s.id]; const sc = q.m.length ? 100 * (1 - (0.4 * mean(q.m) + 0.3 * q.o + 0.3 * mean(q.p))) : 100 * (1 - q.o); return { s, sc, n: q.m.length }; });
+    return scores;
+  }
+
+  // ---------- drawing ----------
+  sizeCanvas(cv, h) {
+    const dpr = window.devicePixelRatio || 1, w = cv.clientWidth; if (!w) return null;
+    const H = h || cv.clientHeight;
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(H * dpr); }
+    const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); return { c, w, h: H };
+  }
+  landLayer(w, h) {
+    const key = w + 'x' + h + (this.land ? 'L' : '');
+    if (this.landKey === key && this.landCv) return this.landCv;
+    const dpr = window.devicePixelRatio || 1, cv = document.createElement('canvas'); cv.width = w * dpr; cv.height = h * dpr;
+    const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.fillStyle = '#0B1620'; c.fillRect(0, 0, w, h);
+    c.strokeStyle = 'rgba(120,150,180,0.10)'; c.lineWidth = 1;
+    for (let lo = -180; lo <= 180; lo += 30) { const x = (lo + 180) / 360 * w; c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); }
+    for (let la = -60; la <= 60; la += 30) { const y = (90 - la) / 180 * h; c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
+    if (this.land) {
+      c.fillStyle = '#1A2836'; c.strokeStyle = '#2C4054'; c.lineWidth = 0.8;
+      for (const p of this.land) {
+        c.beginPath();
+        for (let i = 0; i < p.length; i += 2) { const x = (p[i] / 10 + 180) / 360 * w, y = (90 - p[i + 1] / 10) / 180 * h; i ? c.lineTo(x, y) : c.moveTo(x, y); }
+        c.closePath(); c.fill(); c.stroke();
+      }
+    }
+    this.landCv = cv; this.landKey = key; return cv;
+  }
+  drawMap() {
+    const cv = this.mapEl; if (!cv) return;
+    const S = this.sizeCanvas(cv, Math.round(cv.clientWidth / 2)); if (!S) return;
+    const { c, w, h } = S, X = (lo) => (lo + 180) / 360 * w, Y = (la) => (90 - la) / 180 * h;
+    c.drawImage(this.landLayer(w, h), 0, 0, w, h);
+    // night side
+    const utcH = ((EPOCH / 1000 + this.t) / 3600) % 24, sLon = -(utcH - 12) * 15, dec = -23.3 * D;
+    c.fillStyle = 'rgba(0,4,10,0.38)'; c.beginPath(); c.moveTo(0, 0);
+    for (let lo = -180; lo <= 180; lo += 3) { const la = Math.atan(-Math.cos((lo - sLon) * D) / Math.tan(dec)) / D; c.lineTo(X(lo), Y(la)); }
+    c.lineTo(w, 0); c.closePath(); c.fill();
+    const poly = (pts, close) => { c.beginPath(); let px = null; pts.forEach(([la, lo], i) => { const x = X(lo), y = Y(la); if (i === 0 || Math.abs(x - px) > w / 2) c.moveTo(x, y); else c.lineTo(x, y); px = x; }); if (close) c.closePath(); };
+    const circle = (la0, lo0, rad) => { const pts = [], p0 = la0 * D; for (let b = 0; b <= 360; b += 8) { const bb = b * D, la = Math.asin(Math.sin(p0) * Math.cos(rad) + Math.cos(p0) * Math.sin(rad) * Math.cos(bb)); const lo = lo0 + Math.atan2(Math.sin(bb) * Math.sin(rad) * Math.cos(p0), Math.cos(rad) - Math.sin(p0) * Math.sin(la)) / D; pts.push([la / D, ((lo + 540) % 360) - 180]); } return pts; };
+    // rain cell
+    const rl = RAIN_LOCS[this.rainLoc];
+    if (rl && this.rainRate) { c.fillStyle = 'rgba(91,141,239,0.22)'; c.strokeStyle = 'rgba(140,180,255,0.8)'; c.setLineDash([4, 3]); poly(circle(rl[0], rl[1], 260 / RE), true); c.fill(); c.stroke(); c.setLineDash([]); c.fillStyle = '#B9CCFF'; c.font = '600 11px Inter'; c.fillText('Rain ' + this.rainRate + ' mm/h', X(rl[1]) + 12, Y(rl[0]) - 10); }
+    const serving = new Set(this.terms.map((t) => t.sat).filter(Boolean));
+    const selT = this.terms.find((t) => t.id === this.sel), selSat = selT && selT.sat;
+    // footprints of serving sats
+    const lam = Math.acos(RE * Math.cos(MINEL * D) / A) - MINEL * D;
+    for (const s of this.sats) if (serving.has(s.id)) { c.strokeStyle = s.id === selSat ? 'rgba(63,200,228,0.75)' : 'rgba(63,200,228,0.22)'; c.lineWidth = s.id === selSat ? 1.4 : 1; poly(circle(s.ll[0], s.ll[1], lam), true); c.stroke(); }
+    // ground track of selected sat
+    if (selSat) { const s = this.sats.find((x) => x.id === selSat), pts = []; for (let k = -40; k <= 40; k++) pts.push(toLL(satPos(s, this.t + k * 6427 / 80))); c.strokeStyle = 'rgba(63,200,228,0.55)'; c.lineWidth = 1.2; c.setLineDash([5, 4]); poly(pts, false); c.stroke(); c.setLineDash([]); }
+    // beams
+    for (const tm of this.terms) {
+      if (!tm.link) continue; const s = tm.link.s, x1 = X(s.ll[1]), x2 = X(tm.ll[1]); if (Math.abs(x1 - x2) > w / 2) continue;
+      const m = tm.link.m; c.strokeStyle = m < 0 ? CRIT : m < 1 ? WARN : CYAN; c.globalAlpha = tm.id === this.sel ? 1 : 0.6; c.lineWidth = tm.id === this.sel ? 2 : 1.2;
+      c.beginPath(); c.moveTo(x1, Y(s.ll[0])); c.lineTo(x2, Y(tm.ll[0])); c.stroke(); c.globalAlpha = 1;
+    }
+    // sats
+    for (const s of this.sats) {
+      const x = X(s.ll[1]), y = Y(s.ll[0]), act = serving.has(s.id), fault = s.id === this.phaseSat || s.id === this.failSat;
+      c.fillStyle = fault ? WARN : act ? '#8BE3F3' : 'rgba(150,180,205,0.55)'; c.beginPath(); c.arc(x, y, act ? 3 : 1.8, 0, 7); c.fill();
+      if (s.id === selSat) { c.strokeStyle = '#8BE3F3'; c.lineWidth = 1.2; c.beginPath(); c.arc(x, y, 7, 0, 7); c.stroke(); c.fillStyle = '#CDEFF7'; c.font = '600 10.5px JetBrains Mono, monospace'; c.fillText(s.id, x + 9, y - 6); }
+      else if (fault) { c.fillStyle = WARN; c.font = '600 10px JetBrains Mono, monospace'; c.fillText(s.id, x + 6, y - 5); }
+    }
+    // terminals
+    for (const tm of this.terms) {
+      const x = X(tm.ll[1]), y = Y(tm.ll[0]), m = tm.link ? tm.link.m : -99, col = !tm.link ? CRIT : m < 0 ? CRIT : m < 1 ? WARN : OK, r = tm.id === this.sel ? 6 : 4.5;
+      c.fillStyle = col; c.strokeStyle = '#0A0F14'; c.lineWidth = 1.5; c.beginPath();
+      if (tm.kind === 'aircraft') { c.moveTo(x, y - r); c.lineTo(x + r, y + r * 0.8); c.lineTo(x - r, y + r * 0.8); }
+      else if (tm.kind === 'ship') { c.moveTo(x, y - r); c.lineTo(x + r, y); c.lineTo(x, y + r); c.lineTo(x - r, y); }
+      else c.rect(x - r * 0.8, y - r * 0.8, r * 1.6, r * 1.6);
+      c.closePath(); c.stroke(); c.fill();
+      if (tm.id === this.sel || !tm.id.startsWith('G')) { c.fillStyle = tm.id === this.sel ? '#FFFFFF' : '#AFC0CF'; c.font = (tm.id === this.sel ? '600 ' : '500 ') + '11px Inter'; c.fillText(tm.name, x + 9, y + 4); }
+      if (tm.id === this.sel) { c.strokeStyle = '#FFFFFF'; c.lineWidth = 1; c.beginPath(); c.arc(x, y, 11, 0, 7); c.stroke(); }
+    }
+  }
+  arrayState() {
+    const tm = this.terms.find((t) => t.id === this.sel), L = tm && tm.link, s = L ? L.s : null;
+    const th0 = this.man != null ? this.man : (L ? L.gT.scan : 0), ph0 = this.man != null ? 0 : (L ? L.gT.phi : 0);
+    return { th0, ph0, s, dl: this.dl, phase: s ? (s.phase || 0) : 0, fail: s ? s.fail : false };
+  }
+  drawArray() {
+    const st = this.arrayState(), u0 = Math.sin(st.th0 * D) * Math.cos(st.ph0), v0 = Math.sin(st.th0 * D) * Math.sin(st.ph0), k = 2 * Math.PI * st.dl;
+    const r = rng(11), noise = []; for (let i = 0; i < NEL * NEL; i++) noise.push((r() - 0.5) * 2);
+    const bias = st.phase * D; // pointing bias (rad) from phase-shifter error
+    const ub = Math.sin(st.th0 * D + bias) * Math.cos(st.ph0), vb = Math.sin(st.th0 * D + bias) * Math.sin(st.ph0);
+    const ph = [], on = [];
+    for (let m = 0; m < NEL; m++) for (let n = 0; n < NEL; n++) {
+      const i = m * NEL + n, err = st.phase ? noise[i] * 0.6 : 0;
+      ph[i] = -k * ((m - 15.5) * ub + (n - 15.5) * vb) + err; on[i] = !(st.fail && m >= 16 && n >= 16);
+    }
+    this.afInfo = { th0: st.th0, dl: st.dl };
+    const g = this.gridEl;
+    if (g) { const S = this.sizeCanvas(g, g.clientWidth); if (S) { const cs = S.w / NEL; for (let m = 0; m < NEL; m++) for (let n = 0; n < NEL; n++) { const i = m * NEL + n; const p = ((ph[i] % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI); S.c.fillStyle = on[i] ? 'hsl(' + (p / D).toFixed(0) + ',70%,55%)' : '#141A20'; S.c.fillRect(n * cs, m * cs, cs + 0.5, cs + 0.5); } } }
+    const cv = this.afEl; if (!cv) return;
+    const S = this.sizeCanvas(cv, Math.round(cv.clientWidth * 9 / 16)); if (!S) return;
+    const { c, w, h } = S, padL = 30, padB = 18, pw = w - padL - 6, phh = h - padB - 6;
+    c.fillStyle = '#0D141B'; c.fillRect(0, 0, w, h);
+    const X = (th) => padL + (th + 90) / 180 * pw, Yd = (db) => 6 + (-db) / 40 * phh;
+    c.strokeStyle = 'rgba(140,165,190,0.14)'; c.fillStyle = MUTED; c.font = '10px JetBrains Mono, monospace'; c.lineWidth = 1;
+    for (let db = 0; db >= -40; db -= 10) { c.beginPath(); c.moveTo(padL, Yd(db)); c.lineTo(w - 6, Yd(db)); c.stroke(); c.fillText(String(db), 2, Yd(db) + 3); }
+    for (let th = -90; th <= 90; th += 30) { c.beginPath(); c.moveTo(X(th), 6); c.lineTo(X(th), h - padB); c.stroke(); c.fillText(th + '°', X(th) - 8, h - 5); }
+    // scan limit shading
+    c.fillStyle = 'rgba(242,163,58,0.07)'; c.fillRect(padL, 6, X(-MAXSCAN) - padL, phh); c.fillRect(X(MAXSCAN), 6, w - 6 - X(MAXSCAN), phh);
+    const cp = Math.cos(st.ph0), sp = Math.sin(st.ph0), elem = (th) => Math.pow(Math.max(1e-4, Math.cos(th * D)), 1.3);
+    const ideal = (th) => { const u = Math.sin(th * D) * cp, v = Math.sin(th * D) * sp; const f = (x) => { const ps = k * x; const sn = Math.sin(ps / 2); return Math.abs(sn) < 1e-9 ? 1 : Math.abs(Math.sin(NEL * ps / 2) / (NEL * sn)); }; return f(u - u0) * f(v - v0) * elem(th); };
+    const trace = (fn, col, dash) => { c.strokeStyle = col; c.lineWidth = 1.4; c.setLineDash(dash || []); c.beginPath(); for (let i = 0; i <= 360; i++) { const th = -90 + i / 2, a = fn(th), db = Math.max(-40, 20 * log10(Math.max(a, 1e-3))); i ? c.lineTo(X(th), Yd(db)) : c.moveTo(X(th), Yd(db)); } c.stroke(); c.setLineDash([]); };
+    trace(ideal, 'rgba(175,192,207,0.75)', [4, 3]);
+    if (st.phase || st.fail) {
+      const achieved = (th) => { const u = Math.sin(th * D) * cp, v = Math.sin(th * D) * sp; let re = 0, im = 0; for (let m = 0; m < NEL; m += 1) for (let n = 0; n < NEL; n += 1) { const i = m * NEL + n; if (!on[i]) continue; const a = k * ((m - 15.5) * u + (n - 15.5) * v) + ph[i]; re += Math.cos(a); im += Math.sin(a); } return Math.hypot(re, im) / (NEL * NEL) * elem(th); };
+      trace(achieved, CYAN);
+    } else trace(ideal, CYAN);
+    c.strokeStyle = WARN; c.setLineDash([2, 3]); c.beginPath(); c.moveTo(X(st.th0), 6); c.lineTo(X(st.th0), h - padB); c.stroke(); c.setLineDash([]);
+    c.fillStyle = MUTED; c.fillText('dB', 4, 14);
+  }
+  drawDrift() {
+    const cv = this.driftEl; if (!cv) return;
+    const S = this.sizeCanvas(cv, Math.round(cv.clientWidth / 3)); if (!S) return;
+    const { c, w, h } = S, ymax = 3.2, Y = (r) => h - 4 - Math.min(r, ymax) / ymax * (h - 10);
+    c.fillStyle = 'rgba(79,209,139,0.07)'; c.fillRect(0, Y(1), w, Y(0) - Y(1));
+    c.fillStyle = 'rgba(242,163,58,0.09)'; c.fillRect(0, Y(2), w, Y(1) - Y(2));
+    c.fillStyle = 'rgba(255,107,107,0.05)'; c.fillRect(0, Y(ymax), w, Y(2) - Y(ymax));
+    c.fillStyle = MUTED; c.font = '10px JetBrains Mono, monospace'; c.fillText('OK', 4, Y(0.5) + 3); c.fillText('WARN', 4, Y(1.5) + 3); c.fillText('CRIT', 4, Y(2.6) + 3);
+    const tm = this.terms.find((t) => t.id === this.sel); if (!tm) return;
+    const series = [['M|' + tm.id, CYAN], ['O|' + (tm.sat || ''), '#C79BFF'], ['P|' + tm.id, WARN]];
+    for (const [key, col] of series) { const a = this.al[key]; if (!a) continue; const hs = a.hist; c.strokeStyle = col; c.lineWidth = 1.6; c.beginPath(); hs.forEach((r, i) => { const x = 40 + (w - 44) * (i + 120 - hs.length) / 119; i ? c.lineTo(x, Y(r)) : c.moveTo(x, Y(r)); }); c.stroke(); }
+  }
+
+  // ---------- actions ----------
+  scenario(id) {
+    this.scen = id; this.rainLoc = 'off'; this.stale = false; this.phaseSat = null; this.failSat = null; this.cap = 4; this.man = null;
+    for (const s of this.sats) { s.phase = 0; s.fail = false; s.recal = false; }
+    this.terms = this.terms.filter((t) => !t.id.startsWith('G'));
+    for (const t of this.terms) { t.tgt = t.base; }
+    if (id === 'atl') { const t1 = this.terms[0]; t1.t0 = this.t; t1.prog0 = 0.3 * gcKm(t1.route[0], t1.route[1]); this.sel = 'T1'; this.speed = 60; }
+    if (id === 'rain') { this.rainLoc = 'aus'; this.rainRate = 15; this.sel = 'T5'; }
+    if (id === 'sat') {
+      const r = rng(3);
+      for (let i = 0; i < 10; i++) this.terms.push({ id: 'G' + i, name: 'Gulf rig ' + String(i + 1).padStart(2, '0'), kind: 'fixed', pos: [27 + r() * 2.6, -95 + r() * 7], gt: 14, tgt: 3, base: 3, pri: 1, sat: null, link: null });
+      this.cap = 3; this.sel = 'G0';
+    }
+    this.addLog('Scenario: ' + { nominal: 'Nominal', atl: 'Transatlantic flight', rain: 'Rain fade over Austin', sat: 'Beam saturation' }[id], MUTED);
+    this.updateTle(); this.schedule(false); this.nextSched = this.t + 10; this.refreshLinks(); this.forceUpdate();
+  }
+  selSatId() { const tm = this.terms.find((t) => t.id === this.sel); return (tm && tm.sat) || (this.terms.find((t) => t.sat) || {}).sat; }
+
+  renderVals() {
+    if (!this.sats) this.init();
+    const tm = this.terms.find((t) => t.id === this.sel) || this.terms[0], L = tm.link;
+    const tiles = this.terms.map((t) => {
+      const m = t.link ? t.link.m : null, col = m == null ? CRIT : m < 0 ? CRIT : m < 1 ? WARN : OK;
+      return { name: t.name, kind: t.kind, sat: t.sat || 'no beam', el: t.link ? t.link.gT.el.toFixed(0) : '–', margin: m == null ? '—' : fmt(m), color: col, status: m == null ? 'NO BEAM' : m < 0 ? 'ALARM' : m < 1 ? 'LOW' : 'OK',
+        modcod: t.link ? MODCODS[t.link.bT.mc][0] + ' · target ' + MODCODS[t.tgt][0] : 'target ' + MODCODS[t.tgt][0], bg: t.id === this.sel ? '#16293A' : '#0E151D', border: t.id === this.sel ? CYAN : '#1F2C39', pick: () => { this.sel = t.id; this.man = null; this.forceUpdate(); } };
+    });
+    const alarms = tiles.filter((t) => t.status !== 'OK').length;
+    const lb = L ? (() => { const d = L.bD, o = L.bT; return {
+      range: L.gT.R.toFixed(0), el: L.gT.el.toFixed(1), az: L.gT.az.toFixed(0), dop: sgn(L.dop / 1000, 0), thr: (200 * MODCODS[o.mc][2]).toFixed(0),
+      eirpD: d.eirp.toFixed(1), eirpT: o.eirp.toFixed(1), scanD: fmt(-d.scan, 2), scanT: fmt(-o.scan, 2), ptgD: fmt(-d.ptg, 2), ptgT: fmt(-o.ptg, 2), fsplD: fmt(-d.fspl), fsplT: fmt(-o.fspl), gasD: fmt(-d.gas, 2), gasT: fmt(-o.gas, 2),
+      rainD: '0.00', rainT: fmt(-o.rain, 2), rainC: o.rain > 0.5 ? WARN : '#D6E2EC', gt: d.gt.toFixed(1), cn0D: d.cn0.toFixed(1), cn0T: o.cn0.toFixed(1), esD: d.es.toFixed(1), esT: o.es.toFixed(1), ebD: d.eb.toFixed(1), ebT: o.eb.toFixed(1),
+      target: MODCODS[tm.tgt][0], req: MODCODS[tm.tgt][1].toFixed(2), mD: sgn(L.mD), mT: sgn(L.m), mC: L.m < 0 ? CRIT : L.m < 1 ? WARN : OK }; })()
+      : { range: '–', el: '–', az: '–', dop: '–', thr: '–', eirpD: '–', eirpT: '–', scanD: '–', scanT: '–', ptgD: '–', ptgT: '–', fsplD: '–', fsplT: '–', gasD: '–', gasT: '–', rainD: '–', rainT: '–', rainC: '#D6E2EC', gt: tm.gt.toFixed(1), cn0D: '–', cn0T: '–', esD: '–', esT: '–', ebD: '–', ebT: '–', target: MODCODS[tm.tgt][0], req: MODCODS[tm.tgt][1].toFixed(2), mD: '–', mT: '–', mC: CRIT };
+    const afi = this.afInfo || { th0: 0, dl: this.dl }, dlMax = 1 / (1 + Math.sin(Math.abs(afi.th0) * D));
+    const af = { scan: afi.th0.toFixed(1), bw: (0.886 / (NEL * afi.dl * Math.max(0.2, Math.cos(afi.th0 * D))) / D).toFixed(2), loss: (13 * log10(1 / Math.max(0.05, Math.cos(afi.th0 * D)))).toFixed(2), dl: afi.dl.toFixed(2), dlMax: dlMax.toFixed(2), grating: afi.dl > dlMax };
+    const util = this.sats.filter((s) => s.used > 0).sort((a, b) => b.used - a.used || a.id.localeCompare(b.id)).map((s) => ({ id: s.id, pct: (100 * s.used / this.cap) + '%', txt: s.used + '/' + this.cap, color: s.used >= this.cap ? WARN : CYAN }));
+    const served = this.terms.filter((t) => t.sat).length;
+    const dimRow = (key, env) => { const a = this.al[key]; if (!a || !L) return { decl: '–', obs: '–', band: '–', color: MUTED, drift: '–', dcolor: MUTED };
+      const pend = a.band === 0 && a.pend > 0 ? ' (breach ' + a.pend + '/' + SUSTAIN + ')' : a.band > 0 && a.clr > 0 ? ' (clearing ' + a.clr + '/' + CLEARN + ')' : '';
+      return { decl: a.decl, obs: a.obs, band: BAND[a.band] + (a.band === 0 && a.raw > 0 ? '*' : ''), color: BCOL[a.band], drift: (a.drift === 'GROWING' ? '↑ ' : a.drift === 'CONVERGING' ? '↓ ' : '→ ') + a.drift + pend, dcolor: a.drift === 'GROWING' ? WARN : a.drift === 'CONVERGING' ? CYAN : MUTED }; };
+    const hs = this.health(), cons = hs.reduce((x, y) => x + y.sc, 0) / hs.length;
+    const typeScore = (kind) => { const ts = this.terms.filter((t) => t.kind === kind && t.link); if (!ts.length) return null; return ts.reduce((x, t) => x + 100 * (1 - 0.5 * this.dev('M|' + t.id) - 0.5 * this.dev('P|' + t.id)), 0) / ts.length; };
+    const slices = [['aircraft', 'Aircraft'], ['ship', 'Ships'], ['fixed', 'Fixed sites']].map(([k, lab]) => { const s = typeScore(k), n = this.terms.filter((t) => t.kind === k).length; return { label: lab, score: s == null ? '–' : s.toFixed(0), color: s == null ? MUTED : scoreColor(s), sub: n + ' terminal' + (n === 1 ? '' : 's') }; });
+    const worst = [...hs].sort((a, b) => a.sc - b.sc).slice(0, 5).map((x) => ({ id: x.s.id, score: x.sc.toFixed(0), pct: Math.max(2, x.sc) + '%', color: scoreColor(x.sc), note: x.n + ' beam' + (x.n === 1 ? '' : 's') + ' · ' + x.s.err.toFixed(2) + ' km' }));
+    const recs = this.recs.slice(0, 30).map((r) => { const open = r.end == null; return { id: r.id, dim: r.dim, slice: r.slice, state: open ? BAND[Math.max(1, (this.al[r.key] || {}).band || r.sev)] + ' · open' : 'CLOSED', color: open ? BCOL[Math.max(1, (this.al[r.key] || {}).band || r.sev)] : OK, border: open ? '#3A2E1C' : '#1F2C39', decl: r.decl, obs: r.obs, peak: r.peak.toFixed(2), start: hms(r.start), dur: hms((open ? this.t : r.end) - r.start), note: r.ctx + (r.conv ? ' ' + r.conv : '') }; });
+    const ctxNow = this.ctx(), selCtx = L ? (this.rainAt(tm.ll || [0, 0]) ? 'Context (not a claimed cause): rain active at terminal, ' + this.rainAt(tm.ll) + ' mm/h.' : ctxNow.length ? 'Context (not a claimed cause): ' + ctxNow.join('; ') + '.' : 'No disturbance active. Small residuals are TLE aging between hourly refreshes.') : 'Terminal has no beam.';
+    const tgtSat = this.selSatId();
+    return {
+      mapRef: this.refs.map, gridRef: this.refs.grid, afRef: this.refs.af, driftRef: this.refs.drift,
+      clock: clockStr(this.t), playing: this.playing, paused: !this.playing, playLabel: this.playing ? 'Pause' : 'Play',
+      togglePlay: () => { this.playing = !this.playing; this.forceUpdate(); },
+      step: () => { this.t += 10; this.updateTle(); this.schedule(false); this.refreshLinks(); this.alignTick(); this.drawArray(); this.drawDrift(); this.forceUpdate(); },
+      speeds: [1, 10, 60, 300].map((v) => ({ label: v + '×', border: v === this.speed ? CYAN : '#2A3A4A', color: v === this.speed ? '#8BE3F3' : '#D6E2EC', pick: () => { this.speed = v; this.forceUpdate(); } })),
+      scenarios: [['nominal', 'Nominal'], ['atl', 'Transatlantic flight'], ['rain', 'Rain fade over Austin'], ['sat', 'Beam saturation']].map(([id, label]) => ({ label, border: id === this.scen ? CYAN : '#2A3A4A', pick: () => this.scenario(id) })),
+      scenarioHint: { nominal: '7 terminals, 4 beams per satellite.', atl: 'Aircraft from mid-Atlantic to London: watch handovers as serving satellites set.', rain: '15 mm/h cell over Austin: Ka-band margin collapses, scheduler steps down MODCOD.', sat: '10 extra rigs in the Gulf, 3 beams per satellite: priority decides who is served.' }[this.scen],
+      tiles, alarmSummary: alarms ? alarms + ' link alarm' + (alarms === 1 ? '' : 's') : 'all links nominal', alarmColor: alarms ? WARN : OK,
+      sel: { name: tm.name, sat: tm.sat || 'no beam', context: selCtx }, lb, af, dl: this.dl, manTheta: this.man == null ? Math.round(afi.th0) : this.man, manLabel: this.man == null ? 'auto' : this.man + '°',
+      onDl: (e) => { this.dl = parseFloat(e.target.value); this.drawArray(); this.forceUpdate(); },
+      onMan: (e) => { this.man = parseFloat(e.target.value); this.drawArray(); this.forceUpdate(); },
+      manOff: () => { this.man = null; this.drawArray(); this.forceUpdate(); },
+      inspTitle: (this.man != null ? 'manual steer' : (L ? L.s.id + ' → ' + tm.name : 'no beam')),
+      capStr: String(this.cap), capOpts: ['2', '3', '4', '6', '8'], onCap: (e) => { this.cap = parseInt(e.target.value, 10); this.schedule(false); this.refreshLinks(); this.forceUpdate(); },
+      schedSummary: served + '/' + this.terms.length + ' terminals served · ' + util.length + ' satellites radiating · priority aircraft > ship > fixed',
+      util, log: this.log.slice(0, 30),
+      sustainN: SUSTAIN, clearN: CLEARN, health: { score: cons.toFixed(1), color: scoreColor(cons) },
+      dm: dimRow('M|' + tm.id), dO: dimRow('O|' + (tm.sat || '')), dp: dimRow('P|' + tm.id),
+      slices, worst, recs, noRecs: !recs.length, recCount: this.recs.length + ' record' + (this.recs.length === 1 ? '' : 's'),
+      rainLoc: this.rainLoc, rainRate: this.rainRate, rainOpts: [{ id: 'off', label: 'Off' }, { id: 'aus', label: 'Austin, TX' }, { id: 'ber', label: 'Berlin' }, { id: 'natl', label: 'North Atlantic' }, { id: 'gulf', label: 'Gulf of Mexico' }],
+      onRainLoc: (e) => { this.rainLoc = e.target.value; this.refreshLinks(); this.forceUpdate(); },
+      onRainRate: (e) => { this.rainRate = parseInt(e.target.value, 10); this.refreshLinks(); this.forceUpdate(); },
+      dist: {
+        staleL: this.stale ? 'Clear: refresh TLEs now' : 'Inject: stale TLEs (refresh paused)', staleB: this.stale ? WARN : '#2A3A4A',
+        phaseL: this.phaseSat ? 'Clear: phase-shifter fault on ' + this.phaseSat : 'Inject: phase-shifter fault on ' + (tgtSat || '–'), phaseB: this.phaseSat ? WARN : '#2A3A4A',
+        failL: this.failSat ? 'Clear: restore elements on ' + this.failSat : 'Inject: failed element block on ' + (tgtSat || '–'), failB: this.failSat ? WARN : '#2A3A4A'
+      },
+      toggleStale: () => {
+        this.stale = !this.stale;
+        if (this.stale) { for (const s of this.sats) s.tleEpoch = this.t - 5400 - (s.off % 1800); this.addLog('Disturbance: TLE refresh paused (last good set 90+ min old)', WARN); }
+        else { for (const s of this.sats) this.lastAction[s.id] = 'TLE refresh'; this.addLog('Corrective: TLE set refreshed for all satellites', CYAN); }
+        this.updateTle(); this.refreshLinks(); this.forceUpdate();
+      },
+      togglePhase: () => {
+        if (this.phaseSat) { const s = this.sats.find((x) => x.id === this.phaseSat); s.phase = 0; this.addLog('Disturbance cleared: phase-shifter fault on ' + this.phaseSat, MUTED); this.phaseSat = null; }
+        else if (tgtSat) { const s = this.sats.find((x) => x.id === tgtSat); s.phase = 1.2; s.recal = false; this.phaseSat = tgtSat; this.addLog('Disturbance: phase-shifter fault injected on ' + tgtSat + ' (1.2° pointing bias)', WARN); }
+        this.refreshLinks(); this.drawArray(); this.forceUpdate();
+      },
+      toggleFail: () => {
+        if (this.failSat) { this.sats.find((x) => x.id === this.failSat).fail = false; this.addLog('Disturbance cleared: elements restored on ' + this.failSat, MUTED); this.failSat = null; }
+        else if (tgtSat) { this.sats.find((x) => x.id === tgtSat).fail = true; this.failSat = tgtSat; this.addLog('Disturbance: 16×16 element block failed on ' + tgtSat + ' (−2.5 dB EIRP)', WARN); }
+        this.refreshLinks(); this.drawArray(); this.forceUpdate();
+      },
+      recal: () => {
+        const faulty = this.sats.filter((s) => s.phase > 0);
+        if (!faulty.length) { this.addLog('Corrective: beam recalibration run, no phase error found', MUTED); }
+        for (const s of faulty) { s.recal = true; this.addLog('Corrective: beam recalibration started on ' + s.id, CYAN); for (const t of this.terms) if (t.sat === s.id) this.lastAction[t.id] = 'beam recalibration on ' + s.id; }
+        this.phaseSat = null; this.forceUpdate();
+      }
+    };
+  }
+}
+</script>
+<script src="../assets/preact.min.js"></script>
+<script src="../assets/dc-lite.js"></script>
+</body>
+</html>
